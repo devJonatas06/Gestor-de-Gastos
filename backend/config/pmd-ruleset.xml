@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<ruleset name="gastos"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        Regras PMD do backend (research.md R-15).
+        Tudo aqui tem prioridade 3: é relatado no build, mas não o interrompe (failurePriority = 2 no pom.xml).
+        Complexidade ciclomática > 10 por método: marcar com TODO(complexity-review) e registrar em
+        docs/complexity-review.md. O limite que falha o build (> 15) fica no Checkstyle.
+    </description>
+
+    <rule ref="category/java/design.xml/CyclomaticComplexity">
+        <priority>3</priority>
+        <properties>
+            <property name="methodReportLevel" value="11"/>
+            <property name="classReportLevel" value="80"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/CognitiveComplexity">
+        <priority>3</priority>
+        <properties>
+            <property name="reportLevel" value="15"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml">
+        <priority>3</priority>
+        <!-- Ruidosas para Spring/JUnit ou cobertas pelo Checkstyle -->
+        <exclude name="GuardLogStatement"/>
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <exclude name="UnitTestShouldIncludeAssert"/>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml">
+        <priority>3</priority>
+        <exclude name="AvoidLiteralsInIfCondition"/>
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
+        <exclude name="MissingSerialVersionUID"/>
+    </rule>
+</ruleset>
