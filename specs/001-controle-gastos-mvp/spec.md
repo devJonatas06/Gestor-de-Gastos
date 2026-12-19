@@ -8,6 +8,16 @@
 
 **Input**: User description: "Com base no arquivo 'Spec Controle de Gastos.md': aplicativo desktop de controle de gastos pessoais, simples e funcional, para um único usuário, rodando localmente (Linux e Windows) sem internet. Inclui lançamentos, categorias, orçamento mensal, parcelamento, recorrência, edição/exclusão de série, relatórios mensais, anexos, backup antes de migração e tela de erro clara em falhas."
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: O que deve acontecer com o orçamento de uma categoria de despesa quando ela é arquivada? → A: Os limites já existentes (meses passados, mês atual e meses futuros já abertos) são mantidos; a categoria deixa de ser copiada para meses novos.
+- Q: Quais tipos de arquivo e qual tamanho máximo o app deve aceitar como anexo? → A: PDF, JPG e PNG, até 10 MB por arquivo.
+- Q: A lista de formas de pagamento deve ser fixa ou editável pelo usuário? → A: Fixa: Pix, débito, crédito, dinheiro, boleto, outros.
+- Q: Se o usuário criar uma recorrência com data de início no passado, o app deve gerar os lançamentos dos meses que já passaram? → A: Sim, mas antes mostra quantos lançamentos serão gerados e pede confirmação.
+- Q: Ao editar o valor de uma parcela escolhendo "este e os futuros" ou "todos", o que deve acontecer com as parcelas? → A: O valor de uma parcela só pode ser editado com "só este"; para mudar o valor, o usuário edita o valor total da compra e as parcelas são recalculadas.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar receitas e despesas (Priority: P1)
@@ -77,6 +87,7 @@ O usuário define um limite de gasto por categoria de despesa para cada mês e a
 3. **Given** limites copiados para maio, **When** o usuário altera o limite de "Lazer" em maio, **Then** o limite de abril continua o mesmo.
 4. **Given** despesas acima do limite, **When** o usuário vê o orçamento, **Then** o progresso passa de 100% e nenhum alerta é disparado.
 5. **Given** uma categoria de receita, **When** o usuário tenta definir orçamento para ela, **Then** o sistema não permite.
+6. **Given** "Assinaturas" com limite em junho e arquivada em junho, **When** o usuário acessa o orçamento de um mês novo, **Then** "Assinaturas" não é copiada, e o limite de junho continua visível, identificado como "arquivada".
 
 ---
 
@@ -109,6 +120,7 @@ O usuário cria uma recorrência mensal (ex.: aluguel, salário, assinatura). Ao
 1. **Given** uma recorrência mensal no dia 31 criada em janeiro e o app aberto pela primeira vez em março, **When** o app inicia, **Then** são gerados os lançamentos de fevereiro (último dia do mês) e de março (dia 31), sem duplicar nenhum já existente.
 2. **Given** os lançamentos de um mês já gerados, **When** o app é aberto de novo no mesmo mês, **Then** nenhum lançamento novo é criado.
 3. **Given** uma recorrência ativa, **When** o usuário a encerra, **Then** nenhum lançamento novo é gerado a partir daí e os já existentes permanecem.
+4. **Given** o mês atual é dezembro, **When** o usuário cria uma recorrência com início em março, **Then** o app informa que serão gerados 10 lançamentos (março a dezembro) e só os cria após confirmação; se o usuário cancelar, nada é criado.
 
 ---
 
@@ -125,6 +137,8 @@ Ao editar ou excluir um lançamento que pertence a uma série (parcelada ou reco
 1. **Given** uma série de 12 lançamentos, **When** o usuário edita o 5º e escolhe "este e os futuros", **Then** os lançamentos 1 a 4 ficam inalterados e os 5 a 12 recebem a alteração.
 2. **Given** uma série de 12 lançamentos, **When** o usuário edita o 5º e escolhe "só este", **Then** só o 5º muda.
 3. **Given** uma série de 12 lançamentos, **When** o usuário exclui o 5º e escolhe "todos", **Then** os 12 são excluídos.
+4. **Given** uma compra de R$ 100,00 em 3x, **When** o usuário edita a parcela 2 e escolhe "todos", **Then** o campo valor não pode ser alterado; os demais campos sim.
+5. **Given** uma compra de R$ 100,00 em 3x, **When** o usuário altera o valor total da compra para R$ 120,00, **Then** as 3 parcelas passam a ser R$ 40,00 cada, nas mesmas datas.
 
 ---
 
@@ -166,12 +180,16 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 - Parcelamento com valor total menor que o número de parcelas em centavos (ex.: R$ 0,02 em 3x): o sistema rejeita, pois nenhuma parcela pode ter valor zero.
 - Recorrência no dia 29, 30 ou 31: em meses sem esse dia, usa o último dia do mês; no mês seguinte volta ao dia original.
 - Recorrência criada com data de início no futuro: só gera lançamentos quando o mês de início chegar.
+- Recorrência criada com data de início no passado: gera os meses desde o início até o mês atual, após confirmação com a quantidade de lançamentos (FR-022).
 - App fechado por vários meses: ao abrir, gera todos os meses faltantes de cada recorrência ativa, uma única vez cada.
 - Editar "este e os futuros" em uma recorrência: a alteração vale também para os lançamentos gerados depois.
 - Excluir "este e os futuros" em uma recorrência: a recorrência é encerrada a partir daquele lançamento.
 - Primeiro mês de uso sem mês anterior com orçamento: o orçamento começa vazio.
-- Arquivar uma categoria que tem orçamento definido: ver FR-019.
+- Arquivar uma categoria que tem orçamento definido: os limites existentes ficam (identificados como "arquivada") e a categoria não é copiada para meses novos (FR-019).
+- Desarquivar uma categoria: ela volta a ser copiada a partir do próximo mês novo; limites de meses criados enquanto estava arquivada não são recriados.
+- Anexo com tipo diferente de PDF/JPG/PNG ou maior que 10 MB: é recusado e o lançamento pode ser salvo sem ele.
 - Anexo cujo arquivo foi removido da pasta manualmente: o lançamento continua válido e o app indica que o anexo não foi encontrado.
+- Parcela editada individualmente com "só este": a soma das parcelas deixa de bater com o total original; o total da compra passa a ser a soma das parcelas.
 - Valores grandes (ex.: R$ 1.000.000,00) são somados sem perda de precisão.
 
 ## Requirements *(mandatory)*
@@ -187,7 +205,7 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 - **FR-005**: O sistema MUST aceitar lançamentos com data futura.
 - **FR-006**: A exclusão de um lançamento MUST ser definitiva, após confirmação do usuário.
 - **FR-007**: A lista de lançamentos MUST permitir filtrar por mês e por categoria.
-- **FR-008**: A forma de pagamento MUST ser escolhida de uma lista fixa: Pix, débito, crédito, dinheiro, boleto, outros. [NEEDS CLARIFICATION: confirmar a lista de formas de pagamento proposta]
+- **FR-008**: A forma de pagamento MUST ser escolhida de uma lista fixa, não editável pelo usuário: Pix, débito, crédito, dinheiro, boleto, outros.
 
 **Categorias**
 
@@ -200,20 +218,21 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 
 - **FR-013**: Usuários MUST poder definir, por mês, um limite para cada categoria de despesa; categorias de receita não têm orçamento.
 - **FR-014**: O limite de uma categoria MUST poder ser diferente em cada mês, e alterar um mês MUST NOT alterar outros.
-- **FR-015**: Ao acessar um mês sem orçamento, o sistema MUST copiar automaticamente os limites do mês anterior, se existirem.
+- **FR-015**: Ao acessar um mês sem orçamento, o sistema MUST copiar automaticamente os limites do mês anterior, se existirem, apenas das categorias não arquivadas.
 - **FR-016**: A tela de orçamento MUST mostrar, por categoria, o realizado, o limite e o percentual de uso, sem alertas ou notificações.
 - **FR-017**: Lançamentos com data futura dentro do mês MUST contar no realizado do mês.
-- **FR-019**: Ao arquivar uma categoria com orçamento definido, o sistema MUST [NEEDS CLARIFICATION: o que acontece com o orçamento de uma categoria arquivada? Ex.: deixa de ser copiado para meses novos e o histórico é mantido; ou continua sendo copiado; ou é removido do mês atual em diante].
+- **FR-019**: Ao arquivar uma categoria com orçamento definido, o sistema MUST manter os limites já existentes (meses passados, mês atual e meses futuros já abertos) e MUST NOT copiá-la para meses novos; na tela de orçamento, limites de categorias arquivadas MUST aparecer identificados como "arquivada".
 
 **Parcelamento e recorrência**
 
 - **FR-018**: Ao criar uma compra parcelada, o sistema MUST gerar todas as parcelas de uma vez, uma por mês a partir da data da primeira, cada uma identificada pelo número da parcela e total (ex.: 2/3).
 - **FR-020**: A divisão do valor em parcelas MUST distribuir os centavos restantes na última parcela, e a soma das parcelas MUST ser igual ao valor total.
 - **FR-021**: Cada parcela MUST contar no orçamento e nos relatórios do mês do seu vencimento.
-- **FR-022**: Usuários MUST poder criar recorrências mensais, sem data de término, e encerrá-las manualmente.
+- **FR-022**: Usuários MUST poder criar recorrências mensais, sem data de término, e encerrá-las manualmente. A data de início MAY ficar no passado; nesse caso, o sistema MUST informar quantos lançamentos serão gerados até o mês atual e só gerá-los após confirmação do usuário.
 - **FR-023**: Ao abrir o app, o sistema MUST gerar os lançamentos recorrentes que faltam até o mês atual, sem nunca duplicar um lançamento já gerado para o mesmo mês.
 - **FR-024**: Quando o dia de referência não existe no mês, o sistema MUST usar o último dia daquele mês.
-- **FR-025**: Ao editar ou excluir um lançamento de série, o sistema MUST perguntar o alcance (só este, este e os futuros, todos) e aplicar a mudança apenas aos lançamentos correspondentes.
+- **FR-025**: Ao editar ou excluir um lançamento de série, o sistema MUST perguntar o alcance (só este, este e os futuros, todos) e aplicar a mudança apenas aos lançamentos correspondentes. Em séries parceladas, o valor de uma parcela MUST ser editável apenas com o alcance "só este"; com "este e os futuros" ou "todos", só os demais campos (descrição, categoria, forma de pagamento, observação) podem ser alterados.
+- **FR-025a**: Usuários MUST poder editar o valor total de uma compra parcelada; o sistema MUST então recalcular todas as parcelas pela mesma regra de divisão (FR-020), mantendo quantidade e datas, de modo que a soma das parcelas seja igual ao novo total.
 
 **Relatórios e telas**
 
@@ -224,7 +243,7 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 **Anexos**
 
 - **FR-029**: Usuários MUST poder anexar um arquivo a um lançamento; o arquivo MUST ser guardado numa pasta junto aos dados do app.
-- **FR-030**: O sistema MUST limitar os anexos a [NEEDS CLARIFICATION: tamanho máximo e tipos de arquivo aceitos. Ex.: PDF e imagens até 10 MB].
+- **FR-030**: O sistema MUST aceitar como anexo apenas arquivos PDF, JPG ou PNG de até 10 MB; arquivos fora disso MUST ser recusados com mensagem clara indicando o motivo (tipo ou tamanho).
 - **FR-031**: Ao excluir um lançamento com anexo, o arquivo anexado MUST ser removido junto.
 
 **Dados, privacidade e falhas**
@@ -263,7 +282,8 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 - Moeda única: real (BRL). Datas no formato brasileiro na interface.
 - A lista inicial de categorias segue a proposta do rascunho e pode ser editada pelo usuário.
 - A primeira parcela de uma compra parcelada vence na data informada; as demais no mesmo dia dos meses seguintes (ou no último dia do mês, quando o dia não existir).
-- Ao editar "todos" ou "este e os futuros" em uma série parcelada, mudanças de valor total não regeram as parcelas; a edição vale campo a campo para os lançamentos escolhidos.
+- Ao recalcular parcelas por mudança do valor total (FR-025a), parcelas já editadas individualmente ("só este") também são recalculadas; o novo total prevalece.
+- Em séries recorrentes, o valor pode ser editado com qualquer alcance, pois não há total a preservar.
 - A cópia automática de orçamento considera apenas o mês imediatamente anterior.
 - Cópias de segurança automáticas ficam na pasta de dados; não há rotina de limpeza no MVP.
 - O visual e o layout serão definidos em etapa posterior; esta especificação define só o conteúdo de cada tela.

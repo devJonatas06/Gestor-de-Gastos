@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: Controle de Gastos API (local)
+  version: 0.1.0
+  description: >
+    API REST local consumida apenas pela interface do app.
+    Escuta em 127.0.0.1, porta aleatória; toda rota /api/** exige o header X-Session-Token (R-12).
+    Valores sempre em centavos (inteiros positivos). Datas ISO-8601 (YYYY-MM-DD); meses YYYY-MM.
+    Erros seguem RFC 9457 (application/problem+json), mensagens em pt-BR.
+servers:
+  - url: http://127.0.0.1:{port}
+    variables:
+      port: { default: "0" }
+security:
+  - sessionToken: []
+
+paths:
+  /api/health:
+    get:
+      summary: Verifica se o backend está pronto
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { status: { const: UP } } } } } }
+
+  # ---------- Categorias ----------
+  /api/categories:
+    get:
+      summary: Lista categorias
+      parameters:
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/EntryType" } }
+        - { name: includeArchived, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Category" } } } } }
+    post:
+      summary: Cria categoria
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } } }
+      responses:
+        "201": { description: Criada, content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/categories/{id}:
+    parameters: [ { $ref: "#/components/parameters/Id" } ]
+    put:
+      summary: Renomeia categoria (tipo só muda se não houver lançamentos)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      summary: Exclui a categoria, ou arquiva se houver lançamentos (FR-011)
+      responses:
+        "200":
+          description: Resultado da operação
+          content: { application/json: { schema: { type: object, required: [result], properties: { result: { enum: [DELETED, ARCHIVED] } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/categories/{id}/unarchive:
+    parameters: [ { $ref: "#/components/parameters/Id" } ]
+    post:
+      summary: Desarquiva categoria
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } } }
+
+  # ---------- Lançamentos ----------
+  /api/entries:
+    get:
+      summary: Lista lançamentos do mês (FR-007)
+      parameters:
+        - { name: month, in: query, required: true, schema: { $ref: "#/components/schemas/YearMonth" } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } }
+    post:
+      summary: Cria lançamento avulso
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EntryInput" } } } }
+      responses:
+        "201": { description: Criado, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/entries/{id}:
+    parameters: [ { $ref: "#/components/parameters/Id" } ]
+    get:
+      summary: Detalha lançamento
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Edita lançamento; em série exige scope (FR-025)
+      parameters: [ { $ref: "#/components/parameters/Scope" } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EntryInput" } } } }
+      responses:
+        "200": { description: Lançamentos afetados, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      summary: Exclui definitivamente (FR-006); em série exige scope
+      parameters: [ { $ref: "#/components/parameters/Scope" } ]
+      responses:
+        "200": { description: Quantidade excluída, content: { application/json: { schema: { type: object, properties: { deleted: { type: integer } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/entries/{id}/attachment:
+    parameters: [ { $ref: "#/components/parameters/Id" } ]
+    put:
+      summary: Envia ou substitui o anexo (PDF/JPG/PNG até 10 MB; FR-030)
+      requestBody:
+        required: true
+        content: { multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "413": { $ref: "#/components/responses/Validation" }
+        "415": { $ref: "#/components/responses/Validation" }
+    get:
+      summary: Baixa o anexo
+      responses:
+        "200": { description: Arquivo, content: { application/pdf: {}, image/jpeg: {}, image/png: {} } }
+        "404": { description: Sem anexo ou arquivo não encontrado na pasta }
+    delete:
+      summary: Remove o anexo
+      responses:
+        "204": { description: Removido }
+
+  # ---------- Parcelamento ----------
+  /api/installments:
+    post:
+      summary: Cria compra parcelada e gera todas as parcelas (FR-018, FR-020)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InstallmentInput" } } } }
+      responses:
+        "201": { description: Parcelas criadas, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/installments/{seriesId}/total:
+    put:
+      summary: Altera o valor total e recalcula todas as parcelas (FR-025a)
+      parameters: [ { name: seriesId, in: path, required: true, schema: { type: integer } } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [totalCents], properties: { totalCents: { $ref: "#/components/schemas/Cents" } } } } } }
+      responses:
+        "200": { description: Parcelas recalculadas, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } }
+        "422": { $ref: "#/components/responses/Validation" }
+
+  # ---------- Recorrência ----------
+  /api/recurrences:
+    get:
+      summary: Lista recorrências
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Recurrence" } } } } }
+    post:
+      summary: Cria recorrência e gera os meses até o atual (FR-022)
+      description: Se o início estiver no passado, a interface deve chamar /preview e confirmar antes. Sem confirmed=true e com meses passados, retorna 409.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecurrenceInput" } } } }
+      responses:
+        "201": { description: Criada, content: { application/json: { schema: { $ref: "#/components/schemas/Recurrence" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/recurrences/preview:
+    post:
+      summary: Informa quantos lançamentos seriam gerados até o mês atual
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecurrenceInput" } } } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: object, properties: { count: { type: integer }, firstDate: { type: string, format: date }, lastDate: { type: string, format: date } } } } }
+  /api/recurrences/{id}/end:
+    parameters: [ { $ref: "#/components/parameters/Id" } ]
+    post:
+      summary: Encerra a recorrência; lançamentos existentes permanecem
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Recurrence" } } } }
+
+  # ---------- Orçamento ----------
+  /api/budgets/{yearMonth}:
+    parameters: [ { $ref: "#/components/parameters/YearMonthPath" } ]
+    get:
+      summary: Orçamento do mês; na primeira consulta copia o mês anterior (FR-015, R-08)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/BudgetLine" } } } } }
+  /api/budgets/{yearMonth}/{categoryId}:
+    parameters:
+      - { $ref: "#/components/parameters/YearMonthPath" }
+      - { name: categoryId, in: path, required: true, schema: { type: integer } }
+    put:
+      summary: Define o limite da categoria no mês (só despesa; FR-013)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [limitCents], properties: { limitCents: { $ref: "#/components/schemas/Cents" } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BudgetLine" } } } }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      summary: Remove o limite da categoria no mês
+      responses:
+        "204": { description: Removido }
+
+  # ---------- Relatórios ----------
+  /api/reports/{yearMonth}/summary:
+    parameters: [ { $ref: "#/components/parameters/YearMonthPath" } ]
+    get:
+      summary: Receitas, despesas e saldo do mês (FR-026)
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: object, properties: { incomeCents: { type: integer }, expenseCents: { type: integer }, balanceCents: { type: integer } } } } }
+  /api/reports/{yearMonth}/by-category:
+    parameters: [ { $ref: "#/components/parameters/YearMonthPath" } ]
+    get:
+      summary: Gastos por categoria de despesa no mês
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: object, properties: { categoryId: { type: integer }, categoryName: { type: string }, archived: { type: boolean }, totalCents: { type: integer } } }
+  /api/reports/{yearMonth}/budget-vs-actual:
+    parameters: [ { $ref: "#/components/parameters/YearMonthPath" } ]
+    get:
+      summary: Orçado x realizado por categoria (inclui categorias com gasto e sem limite)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/BudgetLine" } } } } }
+
+components:
+  securitySchemes:
+    sessionToken: { type: apiKey, in: header, name: X-Session-Token }
+
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer } }
+    YearMonthPath: { name: yearMonth, in: path, required: true, schema: { $ref: "#/components/schemas/YearMonth" } }
+    Scope:
+      name: scope
+      in: query
+      description: Obrigatório quando o lançamento pertence a uma série (FR-025); ignorado em lançamento avulso.
+      schema: { enum: [THIS, THIS_AND_FUTURE, ALL] }
+
+  responses:
+    Validation: { description: Dados inválidos, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    Conflict: { description: Conflito de regra de negócio, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    NotFound: { description: Não encontrado, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  schemas:
+    Cents: { type: integer, format: int64, minimum: 1 }
+    YearMonth: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+    EntryType: { enum: [EXPENSE, INCOME] }
+    PaymentMethod: { enum: [PIX, DEBIT, CREDIT, CASH, BOLETO, OTHER] }
+
+    Category:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/EntryType" }
+        archived: { type: boolean }
+    CategoryInput:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        type: { $ref: "#/components/schemas/EntryType" }
+
+    EntryInput:
+      type: object
+      required: [date, amountCents, type, description, categoryId, paymentMethod]
+      properties:
+        date: { type: string, format: date }
+        amountCents: { $ref: "#/components/schemas/Cents" }
+        type: { $ref: "#/components/schemas/EntryType" }
+        description: { type: string, minLength: 1, maxLength: 120 }
+        categoryId: { type: integer }
+        paymentMethod: { $ref: "#/components/schemas/PaymentMethod" }
+        note: { type: [string, "null"], maxLength: 500 }
+    Entry:
+      allOf:
+        - $ref: "#/components/schemas/EntryInput"
+        - type: object
+          properties:
+            id: { type: integer }
+            categoryName: { type: string }
+            categoryArchived: { type: boolean }
+            attachment:
+              type: [object, "null"]
+              properties: { name: { type: string }, missing: { type: boolean, description: "Arquivo não encontrado na pasta" } }
+            series:
+              type: [object, "null"]
+              properties:
+                id: { type: integer }
+                kind: { enum: [RECURRING, INSTALLMENT] }
+                installmentNumber: { type: [integer, "null"] }
+                totalInstallments: { type: [integer, "null"] }
+
+    InstallmentInput:
+      type: object
+      required: [firstDate, totalCents, installments, type, description, categoryId, paymentMethod]
+      properties:
+        firstDate: { type: string, format: date }
+        totalCents: { $ref: "#/components/schemas/Cents" }
+        installments: { type: integer, minimum: 2, maximum: 120 }
+        type: { $ref: "#/components/schemas/EntryType" }
+        description: { type: string, minLength: 1, maxLength: 120 }
+        categoryId: { type: integer }
+        paymentMethod: { $ref: "#/components/schemas/PaymentMethod" }
+        note: { type: [string, "null"] }
+
+    RecurrenceInput:
+      type: object
+      required: [startDate, amountCents, type, description, categoryId, paymentMethod]
+      properties:
+        startDate: { type: string, format: date, description: "Define o dia de referência e o mês inicial" }
+        amountCents: { $ref: "#/components/schemas/Cents" }
+        type: { $ref: "#/components/schemas/EntryType" }
+        description: { type: string, minLength: 1, maxLength: 120 }
+        categoryId: { type: integer }
+        paymentMethod: { $ref: "#/components/schemas/PaymentMethod" }
+        note: { type: [string, "null"] }
+        confirmed: { type: boolean, default: false, description: "Obrigatório true quando o início está no passado" }
+    Recurrence:
+      allOf:
+        - $ref: "#/components/schemas/RecurrenceInput"
+        - type: object
+          properties:
+            id: { type: integer }
+            referenceDay: { type: integer }
+            active: { type: boolean }
+            endPeriod: { oneOf: [ { $ref: "#/components/schemas/YearMonth" }, { type: "null" } ] }
+
+    BudgetLine:
+      type: object
+      properties:
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        categoryArchived: { type: boolean }
+        limitCents: { type: [integer, "null"] }
+        actualCents: { type: integer }
+        differenceCents: { type: [integer, "null"], description: "limit - actual; negativo quando estourou" }
+        percentUsed: { type: [number, "null"], description: "Apenas para exibição; cálculo de dinheiro não usa este campo" }
+
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: "Mensagem em pt-BR" }
+        code: { type: string, description: "Ex.: CATEGORY_TYPE_MISMATCH, ARCHIVED_CATEGORY, INSTALLMENT_VALUE_SCOPE, PAST_START_NOT_CONFIRMED" }
+        errors:
+          type: array
+          items: { type: object, properties: { field: { type: string }, message: { type: string } } }
