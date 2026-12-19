@@ -1,0 +1,35 @@
+# Empacotamento do app desktop (research.md R-14). Finalizado na T108.
+appId: com.gastos.desktop
+productName: Controle de Gastos
+copyright: Copyright © 2026 devJonata06
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist-electron/**
+  - package.json
+
+# Recursos fora do asar: JAR do backend, JRE (jlink) e build do frontend.
+extraResources:
+  - from: resources/backend.jar
+    to: backend.jar
+  - from: resources/jre
+    to: jre
+  - from: ../frontend/dist
+    to: frontend
+
+linux:
+  target:
+    - AppImage
+  category: Office
+
+win:
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

@@ -1,0 +1,25 @@
+{
+  "name": "gastos-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Controle de Gastos — app desktop local",
+  "author": "devJonata06",
+  "main": "dist-electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  }
+}
