@@ -1,0 +1,36 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+
+# Node / frontend / electron
+node_modules/
+dist/
+dist-electron/
+build/
+release/
+coverage/
+.env
+.env.*
+!.env.example
+!.env.development
+
+# Desktop runtime gerado (jlink)
+jre/
+
+# Dados locais do app (nunca versionar)
+*.db
+*.db-wal
+*.db-shm
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+
+# Claude Code: configurações locais
+.claude/settings.local.json

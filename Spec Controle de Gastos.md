@@ -12,7 +12,7 @@ Aplicativo desktop de controle de gastos pessoais, simples e funcional, para um 
 
 | Item | Decisão |
 |---|---|
-| Backend | Java 25, Spring Boot 4, Maven, Spring Data JPA, Flyway |
+| Backend | Java 21, Spring Boot 4, Maven, Spring Data JPA, Flyway |
 | Banco | SQLite, em pasta escolhida pelo usuário na primeira execução |
 | Frontend | React, Vite, TypeScript, Recharts. Visual definido depois, na sessão do grill me |
 | Desktop | Electron, com JAR do backend e JRE embutido via jlink |
@@ -138,7 +138,7 @@ Visual e layout serão definidos na sessão do grill me.
 ```markdown
 # Regras de trabalho (Controle de Gastos)
 
-- Stack: Java 25, Spring Boot 4, Maven, JPA, Flyway, SQLite; React + Vite + TS; Electron. Monorepo: backend/, frontend/, electron/, docs/.
+- Stack: Java 21, Spring Boot 4, Maven, JPA, Flyway, SQLite; React + Vite + TS; Electron. Monorepo: backend/, frontend/, electron/, docs/.
 - Nada é implementado, criado ou alterado sem aprovação prévia do desenvolvedor, por arquivo ou mudança. Pergunte antes de qualquer direcionamento novo.
 - Toda documentação e todo o caminho dela passam primeiro pelo desenvolvedor.
 - Cobertura do backend: 80% de line e branch, com quality gate. Frontend: 60% a 80%, sem gate.
