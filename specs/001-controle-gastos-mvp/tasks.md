@@ -32,13 +32,13 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 **Purpose**: Decisões pendentes, estrutura do monorepo e ferramentas de qualidade
 
-- [ ] T001 Registrar o aceite (ou ajuste) dos itens [CONFIRMAR] e da escolha Vite × Next.js na tabela "Decisões pendentes de aceite" de specs/001-controle-gastos-mvp/research.md, antes de qualquer código
-- [ ] T002 Criar as pastas `backend/`, `frontend/`, `electron/` e `.github/workflows/` e ampliar o .gitignore da raiz (target/, node_modules/, dist/, release/, *.db, jre/)
-- [ ] T003 Criar backend/pom.xml: parent Spring Boot 4.0.x, Java 25, dependências web, data-jpa, validation, flyway-core, org.xerial:sqlite-jdbc, hibernate-community-dialects, springdoc-openapi-starter-webmvc-ui 3.x, spring-boot-starter-test; plugins surefire/failsafe (`*IT`), jacoco (check LINE e BRANCH ≥ 0.80 no `verify`), checkstyle e pmd (research.md R-15)
-- [ ] T004 [P] Criar backend/config/checkstyle.xml e backend/config/pmd-ruleset.xml com `CyclomaticComplexity` (reportLevel 10; o build falha acima de 15)
-- [ ] T005 [P] Criar o projeto Vite + React 19 + TypeScript em frontend/package.json, frontend/vite.config.ts (`base: './'`, Vitest com cobertura v8), frontend/tsconfig.json, frontend/index.html e frontend/src/main.tsx; dependências: react-router-dom, @tanstack/react-query, recharts, openapi-typescript, vitest, @testing-library/react
-- [ ] T006 [P] Criar o projeto Electron + TypeScript em electron/package.json, electron/tsconfig.json e electron/electron-builder.yml (AppImage no Linux, NSIS no Windows; `extraResources` para `backend.jar` e `jre/`)
-- [ ] T007 [P] Criar .github/workflows/ci.yml com os jobs `backend` (`mvn -B verify` em backend/) e `frontend` (`npm ci && npm test -- --coverage` em frontend/)
+- [X] T001 Registrar o aceite (ou ajuste) dos itens [CONFIRMAR] e da escolha Vite × Next.js na tabela "Decisões pendentes de aceite" de specs/001-controle-gastos-mvp/research.md, antes de qualquer código
+- [X] T002 Criar as pastas `backend/`, `frontend/`, `electron/` e `.github/workflows/` e ampliar o .gitignore da raiz (target/, node_modules/, dist/, release/, *.db, jre/)
+- [X] T003 Criar backend/pom.xml: parent Spring Boot 4.0.x, Java 21, dependências web, data-jpa, validation, flyway-core, org.xerial:sqlite-jdbc, hibernate-community-dialects, springdoc-openapi-starter-webmvc-ui 3.x, spring-boot-starter-test; plugins surefire/failsafe (`*IT`), jacoco (check LINE e BRANCH ≥ 0.80 no `verify`), checkstyle e pmd (research.md R-15)
+- [X] T004 [P] Criar backend/config/checkstyle.xml e backend/config/pmd-ruleset.xml com `CyclomaticComplexity` (reportLevel 10; o build falha acima de 15)
+- [X] T005 [P] Criar o projeto Vite + React 19 + TypeScript em frontend/package.json, frontend/vite.config.ts (`base: './'`, Vitest com cobertura v8), frontend/tsconfig.json, frontend/index.html e frontend/src/main.tsx; dependências: react-router-dom, @tanstack/react-query, recharts, openapi-typescript, vitest, @testing-library/react
+- [X] T006 [P] Criar o projeto Electron + TypeScript em electron/package.json, electron/tsconfig.json e electron/electron-builder.yml (AppImage no Linux, NSIS no Windows; `extraResources` para `backend.jar` e `jre/`)
+- [X] T007 [P] Criar .github/workflows/ci.yml com os jobs `backend` (`mvn -B verify` em backend/) e `frontend` (`npm ci && npm test -- --coverage` em frontend/)
 
 ---
 

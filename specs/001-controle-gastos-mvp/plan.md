@@ -16,7 +16,7 @@ A entrega segue as fases do rascunho: backend completo e testado, depois o front
 
 ## Technical Context
 
-**Language/Version**: Java 25 (backend); TypeScript 5.x (frontend e Electron)
+**Language/Version**: Java 21 (backend); TypeScript 5.x (frontend e Electron)
 
 **Primary Dependencies**: Spring Boot 4.0.x (Web MVC, Data JPA, Validation), Flyway, `sqlite-jdbc`, `hibernate-community-dialects`, springdoc-openapi 3.x; React 19, Vite, React Router (hash), TanStack Query, Recharts; Electron + electron-builder
 

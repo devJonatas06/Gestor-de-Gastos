@@ -8,8 +8,8 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 ## R-01 Stack do backend
 
-- **Decisão**: Java 25, Spring Boot 4.0.x, Maven, Spring Web MVC, Spring Data JPA (Hibernate 7), Flyway, Bean Validation, springdoc-openapi 3.x (Swagger UI apenas em perfil `dev`).
-- **Motivo**: definido no rascunho. A versão 3.x do springdoc é a linha compatível com Spring Boot 4.
+- **Decisão**: Java 21, Spring Boot 4.0.x, Maven, Spring Web MVC, Spring Data JPA (Hibernate 7), Flyway, Bean Validation, springdoc-openapi 3.x (Swagger UI apenas em perfil `dev`).
+- **Motivo**: definido no rascunho. A versão 3.x do springdoc é a linha compatível com Spring Boot 4. **Java 21 (LTS)** substituiu o Java 25 por decisão do desenvolvedor em 2026-12-19; o Spring Boot 4 exige Java 17+, e Hibernate 7, PMD, JaCoCo e jlink suportam 21.
 - **Alternativas**: jOOQ ou JDBC puro no lugar de JPA. Seriam mais diretos para os relatórios, mas foram descartados porque o rascunho fixa JPA. Os relatórios usarão consultas JPQL de agregação (ver R-09).
 
 ## R-02 SQLite com JPA e Flyway
@@ -97,9 +97,11 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 ## Decisões pendentes de aceite
 
-| Item | Proposta |
-|------|----------|
-| R-07 data em edição de série | Data editável só com "só este"; com outros alcances, muda-se o dia de referência |
-| R-07 rótulo após exclusão parcial | Mantém "n/N" original |
-| R-13 framework do frontend | Vite (rascunho) em vez de Next.js (descrição da skill de review) |
-| Nome de categoria | Único por tipo, sem diferenciar maiúsculas/minúsculas |
+Todas aceitas pelo desenvolvedor em 2026-12-19 (T001).
+
+| Item | Proposta | Status |
+|------|----------|--------|
+| R-07 data em edição de série | Data editável só com "só este"; com outros alcances, muda-se o dia de referência | ✅ Aceita |
+| R-07 rótulo após exclusão parcial | Mantém "n/N" original | ✅ Aceita |
+| R-13 framework do frontend | Vite (rascunho) em vez de Next.js (descrição da skill de review) | ✅ Aceita (Vite) |
+| Nome de categoria | Único por tipo, sem diferenciar maiúsculas/minúsculas | ✅ Aceita |

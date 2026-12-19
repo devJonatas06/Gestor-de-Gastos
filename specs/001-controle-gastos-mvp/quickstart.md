@@ -4,15 +4,15 @@ Guia para provar, de ponta a ponta, que a feature funciona. Detalhes de dados e 
 
 ## Pré-requisitos
 
-- JDK 25, Maven 3.9+
-- Node.js 22 LTS e npm
+- JDK 21 (o Maven vem pelo wrapper `backend/mvnw`)
+- Node.js 26 LTS e npm (mesma versão do CI)
 - Linux (Arch) ou Windows 10/11
 
 ## 1. Backend: build, testes e gates
 
 ```bash
 cd backend
-mvn verify                 # testes unitários + integração, JaCoCo (≥ 80% line/branch), Checkstyle, PMD
+./mvnw verify                 # testes unitários + integração, JaCoCo (≥ 80% line/branch), Checkstyle, PMD
 ```
 
 **Esperado**: `BUILD SUCCESS`. O relatório fica em `backend/target/site/jacoco/index.html`. O build falha se a cobertura ficar abaixo de 80% ou se algum método passar de complexidade 15.
@@ -21,7 +21,7 @@ mvn verify                 # testes unitários + integração, JaCoCo (≥ 80% l
 
 ```bash
 cd backend
-GASTOS_SESSION_TOKEN=dev mvn spring-boot:run \
+GASTOS_SESSION_TOKEN=dev ./mvnw spring-boot:run \
   -Dspring-boot.run.profiles=dev \
   -Dspring-boot.run.arguments="--app.data-dir=/tmp/gastos-dev --server.port=8080"
 ```
