@@ -10,35 +10,36 @@
 
 ## Segurança e privacidade
 
-- [ ] CHK001 O modelo de ameaça (outro usuário do PC, outro programa local, site aberto no navegador, outra máquina na rede) está documentado e ligado a FR-034? [Traceability, Spec §FR-034, Research §R-12]
-- [ ] CHK002 "Apenas da sua própria interface" em FR-034 é verificável de forma objetiva? [Measurability, Spec §FR-034]
-- [ ] CHK003 Está definido se os dados no disco (banco, anexos, backups) precisam de criptografia, ou a ausência é uma premissa explícita? [Gap, Assumption]
-- [ ] CHK004 A ausência de login está registrada como decisão consciente, com o risco aceito? [Assumption, Spec §Assumptions]
-- [ ] CHK005 Estão definidos requisitos sobre o que pode aparecer em logs (sem valores, descrições ou caminhos sensíveis)? [Gap]
-- [ ] CHK006 A exposição de documentação da API (Swagger) fora do modo de desenvolvimento está proibida em requisito, ou só no research? [Gap, Research §R-12]
+- [x] CHK001 O modelo de ameaça (outro usuário do PC, outro programa local, site aberto no navegador, outra máquina na rede) está documentado e ligado a FR-034? [Traceability, Spec §FR-034, Research §R-12]
+- [x] CHK002 "Apenas da sua própria interface" em FR-034 é verificável de forma objetiva? [Measurability, Spec §FR-034]
+- [x] CHK003 Está definido se os dados no disco (banco, anexos, backups) precisam de criptografia, ou a ausência é uma premissa explícita? [Gap, Assumption]
+- [x] CHK004 A ausência de login está registrada como decisão consciente, com o risco aceito? [Assumption, Spec §Assumptions]
+- [x] CHK005 Estão definidos requisitos sobre o que pode aparecer em logs (sem valores, descrições ou caminhos sensíveis)? [Gap]
+- [x] CHK006 A exposição de documentação da API (Swagger) fora do modo de desenvolvimento está proibida em requisito, ou só no research? [Gap, Research §R-12]
 
 ## Desempenho e escala
 
-- [ ] CHK007 SC-005 define o hardware de referência para "menos de 2 segundos"? [Clarity, Spec §SC-005]
-- [ ] CHK008 Há metas de tempo para as demais telas (lista, orçamento) e para o tempo de inicialização do app? [Gap, Coverage]
-- [ ] CHK009 Há meta de tempo para a geração de recorrências após muitos meses fechados? [Gap, Spec §FR-023]
-- [ ] CHK010 O volume de anexos previsto (~1–2 GB em 5 anos) é aceito como requisito ou só como estimativa do plano? [Assumption, Plan §Scale/Scope]
+- [x] CHK007 SC-005 define o hardware de referência para "menos de 2 segundos"? [Clarity, Spec §SC-005]
+- [x] CHK008 Há metas de tempo para as demais telas (lista, orçamento) e para o tempo de inicialização do app? [Gap, Coverage]
+- [x] CHK009 Há meta de tempo para a geração de recorrências após muitos meses fechados? [Gap, Spec §FR-023]
+- [x] CHK010 O volume de anexos previsto (~1–2 GB em 5 anos) é aceito como requisito ou só como estimativa do plano? [Assumption, Plan §Scale/Scope]
 
 ## Plataforma e interface
 
-- [ ] CHK011 As versões suportadas de Linux e Windows (e a arquitetura x64) estão na spec, ou só no plano? [Gap, Spec §FR-037, Plan §Target Platform]
-- [ ] CHK012 Há requisitos de acessibilidade (teclado, contraste, leitor de tela) ou a exclusão no MVP está explícita? [Gap]
-- [ ] CHK013 Estão definidos requisitos de resolução mínima e redimensionamento da janela? [Gap]
-- [ ] CHK014 O requisito de formato BRL cobre entrada de valores (vírgula decimal, separador de milhar), além de exibição? [Clarity, Spec §FR-028]
+- [x] CHK011 As versões suportadas de Linux e Windows (e a arquitetura x64) estão na spec, ou só no plano? [Gap, Spec §FR-037, Plan §Target Platform]
+- [x] CHK012 Há requisitos de acessibilidade (teclado, contraste, leitor de tela) ou a exclusão no MVP está explícita? [Gap]
+- [x] CHK013 Estão definidos requisitos de resolução mínima e redimensionamento da janela? [Gap]
+- [x] CHK014 O requisito de formato BRL cobre entrada de valores (vírgula decimal, separador de milhar), além de exibição? [Clarity, Spec §FR-028]
 
 ## Qualidade e processo
 
-- [ ] CHK015 Os gates de qualidade (cobertura de 80%, complexidade 10/15) estão numa constituição ratificada, e não só como gates provisórios? [Traceability, Plan §Constitution Check]
-- [ ] CHK016 A escolha do framework de frontend (Vite × Next.js) está resolvida e é consistente entre plano e skill de review? [Conflict, Plan §Riscos, Research §R-13]
-- [ ] CHK017 Os itens [CONFIRMAR] do research foram aceitos pelo desenvolvedor antes da geração de tarefas? [Assumption, Research §Decisões pendentes]
+- [x] CHK015 Os gates de qualidade (cobertura de 80%, complexidade 10/15) estão numa constituição ratificada, e não só como gates provisórios? [Traceability, Plan §Constitution Check]
+- [x] CHK016 A escolha do framework de frontend (Vite × Next.js) está resolvida e é consistente entre plano e skill de review? [Conflict, Plan §Riscos, Research §R-13]
+- [x] CHK017 Os itens [CONFIRMAR] do research foram aceitos pelo desenvolvedor antes da geração de tarefas? [Assumption, Research §Decisões pendentes]
 
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
+- Revisão aprovada pelo desenvolvedor em 2026-12-28; respostas em spec.md (Clarifications, Session 2026-12-28) e research.md R-16. CHK015: constituição 1.0.0 aprovada em 2026-12-28

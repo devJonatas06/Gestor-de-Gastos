@@ -46,7 +46,7 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 - **Decisão**:
   - `THIS`: altera ou exclui só o lançamento. Em recorrência, excluir "só este" grava o período em `series_skip(series_id, period)` para a geração não recriá-lo.
-  - `THIS_AND_FUTURE`: aplica a todos com `date >= data do lançamento` na série e atualiza o molde. Excluir encerra a recorrência (`end_period` = mês anterior) ou, em parcelamento, remove as parcelas restantes.
+  - `THIS_AND_FUTURE`: aplica ao lançamento e aos seguintes na ordem da série (`installment_number` ou `series_period`, não `date`) e atualiza o molde. Excluir encerra a recorrência (`end_period` = mês anterior) ou, em parcelamento, remove as parcelas restantes.
   - `ALL`: aplica a toda a série e ao molde. Excluir remove a série e os lançamentos (e os anexos).
   - Valor de parcela: só com `THIS` (FR-025). O total muda por `PUT /api/installments/{seriesId}/total` (FR-025a), que recalcula todas as parcelas com R-04.
 - **[CONFIRMAR] Data em edição de série**: com `THIS_AND_FUTURE`/`ALL`, a data não é editável lançamento a lançamento; mudar o **dia** de vencimento altera o dia de referência e recalcula as datas dos afetados. Com `THIS`, a data é livre.
@@ -54,7 +54,7 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 ## R-08 Cópia automática do orçamento
 
-- **Decisão**: a tabela `budget_month(year_month)` marca os meses já "inicializados". No primeiro `GET /api/budgets/{yearMonth}` de um mês sem marca, numa transação: copia os limites do mês imediatamente anterior apenas de categorias não arquivadas (FR-015/FR-019) e grava a marca.
+- **Decisão**: a tabela `budget_month(year_month)` marca os meses já "inicializados". No primeiro `GET /api/budgets/{yearMonth}` de um mês sem marca, numa transação: copia os limites do último mês anterior que tenha limites (`MAX(year_month) < mês` em `budget`), apenas de categorias não arquivadas (FR-015/FR-019) e grava a marca.
 - **Motivo**: sem a marca, um mês em que o usuário removeu todos os limites seria "re-copiado" a cada acesso.
 - **Alternativas**: copiar por job na virada do mês. Descartado porque o app pode ficar fechado, e a cópia sob demanda é determinística e testável.
 
@@ -76,18 +76,19 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 ## R-12 Segurança local
 
-- **Decisão**: o backend escuta em `127.0.0.1` com `server.port=0` (porta aleatória) e informa a porta real ao Electron por stdout. O Electron gera um token aleatório de 32 bytes por sessão e o passa por variável de ambiente. Um filtro exige o header `X-Session-Token` em `/api/**` (comparação em tempo constante). CORS fica restrito à origem do app. Swagger desligado fora do perfil `dev`.
+- **Decisão**: o backend escuta em `127.0.0.1` com `server.port=0` (porta aleatória) e informa a porta real ao Electron por stdout. O Electron gera um token aleatório de 32 bytes por sessão e o passa por variável de ambiente. Um filtro exige o header `X-Session-Token` em `/api/**` (comparação em tempo constante). CORS fica restrito à origem do app: `app://gastos` (protocolo registrado pelo Electron, R-14) e, só no perfil `dev`, `http://127.0.0.1:5173` (Vite), para desenvolver o frontend contra o backend real. Swagger desligado fora do perfil `dev`.
 - **Motivo**: FR-034. Impede o acesso de outras máquinas (bind em loopback) e de outros processos/sites locais (token desconhecido).
 
 ## R-13 Frontend
 
-- **Decisão**: React 19 + Vite + TypeScript + Recharts, React Router em modo hash (funciona carregado do disco), TanStack Query para cache e invalidação, Vitest + Testing Library. Formatação com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`. A entrada de valores é convertida para centavos inteiros sem passar por `float`.
+- **Decisão**: React 19 + Vite + TypeScript, CSS Modules com tokens próprios (sem biblioteca de componentes nem de gráficos; as barras do dashboard são CSS), React Router em modo hash (funciona carregado do disco), TanStack Query para cache e invalidação, Vitest + Testing Library. Formatação com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`. A entrada de valores é convertida para centavos inteiros sem passar por `float`.
 - **Motivo**: definido no rascunho. O modo hash evita configurar servidor para rotas.
+- **Atualização (2026-12-28)**: o Recharts saiu e o visual foi definido no grill me; ver [frontend-design.md](./frontend-design.md) (D04, D19).
 - **Atenção**: a descrição da skill `code-review-gastos` menciona **Next.js em export estático**, mas o rascunho define **Vite**. Este plano segue o rascunho. Se o correto for Next.js, R-13 e a estrutura do `frontend/` mudam.
 
 ## R-14 Desktop e empacotamento
 
-- **Decisão**: Electron com `contextIsolation: true`, `nodeIntegration: false` e um preload que expõe só `getApiConfig()` (URL base e token) e `chooseDataDir()`. A pasta de dados escolhida fica em `app.getPath('userData')/config.json`. O JRE é gerado por `jlink` (módulos via `jdeps`) por plataforma e empacotado com o JAR com electron-builder: AppImage no Linux, NSIS no Windows. Os builds de cada sistema rodam em GitHub Actions com matriz `ubuntu-latest`/`windows-latest`.
+- **Decisão**: Electron com `contextIsolation: true`, `nodeIntegration: false` e um preload que expõe só `getApiConfig()` (URL base e token) e `chooseDataDir()`. O frontend é servido por um protocolo próprio `app://gastos` (`protocol.handle`), que dá ao app uma origem fixa para o CORS em vez de `file://` (origem `null`). Janela com mínimo de 1024×640 (frontend-design.md D10). A pasta de dados escolhida fica em `app.getPath('userData')/config.json`. O JRE é gerado por `jlink` (módulos via `jdeps`) por plataforma e empacotado com o JAR com electron-builder: AppImage no Linux, NSIS no Windows. Os builds de cada sistema rodam em GitHub Actions com matriz `ubuntu-latest`/`windows-latest`.
 - **Motivo**: definido no rascunho. O `jlink` não faz cross-compile de JRE, por isso a matriz de CI.
 
 ## R-15 Qualidade
@@ -105,3 +106,19 @@ Todas aceitas pelo desenvolvedor em 2026-12-19 (T001).
 | R-07 rótulo após exclusão parcial | Mantém "n/N" original | ✅ Aceita |
 | R-13 framework do frontend | Vite (rascunho) em vez de Next.js (descrição da skill de review) | ✅ Aceita (Vite) |
 | Nome de categoria | Único por tipo, sem diferenciar maiúsculas/minúsculas | ✅ Aceita |
+
+## R-16 Decisões da revisão das checklists
+
+Aceitas pelo desenvolvedor em 2026-12-28. As regras estão na spec; aqui ficam os motivos técnicos.
+
+| Tema | Decisão | Motivo |
+|------|---------|--------|
+| Falta de espaço | Falha de gravação faz rollback e responde `STORAGE_FAILURE` (507); no backup, `BACKUP_FAILED`, com o arquivo parcial removido | Nenhum dado fica pela metade (FR-040) |
+| Queda do backend | O Electron observa a saída do processo depois do `GASTOS_READY` e abre a tela de erro com `BACKEND_STOPPED`; tentar novamente gera porta e token novos | Reaproveita a tela de erro (FR-038) |
+| Banco mais novo que o app | `DATABASE_NEWER_THAN_APP` (saída 15), antes de backup e migração | O Flyway ignora migrações futuras por padrão, e a versão antiga gravaria num schema que não conhece |
+| Janela única | `requestSingleInstanceLock()` no Electron | Dois backends na mesma pasta disputariam o SQLite |
+| Pasta sincronizada | Desaconselhada na tela de primeiro uso | Copiar o `.db` sem o `-wal` com o app aberto pode corromper os dados |
+| Categoria com recorrência ativa | `409 CATEGORY_HAS_ACTIVE_RECURRENCE` | Mantém a regra de que arquivada não recebe lançamentos (FR-011) |
+| Percentual | `actual * 100 / limit` em divisão inteira de `long` | Arredonda para baixo sem ponto flutuante (FR-016) |
+| Desinstalação | Pergunta no desinstalador NSIS, com "não" como padrão; apaga só `gastos.db*`, `attachments/` e `backups/` | A pasta escolhida pode ter outros arquivos do usuário (FR-042). O AppImage não tem desinstalador |
+| Criptografia | Nenhuma no app | Exigiria gerenciar uma chave; perdê-la seria perder os dados |

@@ -1,0 +1,44 @@
+# O Electron passa app.data-dir, server.address e server.port na linha de comando
+# (contracts/desktop-runtime.md §1). O token vem só da variável GASTOS_SESSION_TOKEN.
+server:
+  address: 127.0.0.1
+  port: 0
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: gastos
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 8s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.dialect: com.gastos.config.StrictSqliteDialect
+  flyway:
+    # Todas as pendentes em uma transação: se uma falhar, nenhuma fica gravada (FR-036).
+    group: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      # Folga para os cabeçalhos do multipart.
+      max-request-size: 11MB
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    # Mensagens de erro do SQL podem trazer dados do usuário (FR-041).
+    org.hibernate.orm.jdbc.error: "off"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"

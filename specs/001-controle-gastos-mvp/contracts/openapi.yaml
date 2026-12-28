@@ -7,6 +7,9 @@ info:
     Escuta em 127.0.0.1, porta aleatória; toda rota /api/** exige o header X-Session-Token (R-12).
     Valores sempre em centavos (inteiros positivos). Datas ISO-8601 (YYYY-MM-DD); meses YYYY-MM.
     Erros seguem RFC 9457 (application/problem+json), mensagens em pt-BR.
+    O campo `detail` e as mensagens de `errors[]` usam exatamente os textos de frontend-design.md §8
+    (tom direto e neutro, sem exclamação). A interface exibe essas mensagens sem reescrevê-las.
+    CORS: perfil `dev` aceita a origem http://127.0.0.1:5173 (Vite); fora do `dev`, só app://gastos (Electron).
 servers:
   - url: http://127.0.0.1:{port}
     variables:
@@ -47,12 +50,14 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
     delete:
-      summary: Exclui a categoria, ou arquiva se houver lançamentos (FR-011)
+      summary: Exclui a categoria, ou arquiva se houver lançamentos ou séries (FR-011)
+      description: Com recorrência ativa na categoria, retorna 409 CATEGORY_HAS_ACTIVE_RECURRENCE e não altera nada.
       responses:
         "200":
           description: Resultado da operação
           content: { application/json: { schema: { type: object, required: [result], properties: { result: { enum: [DELETED, ARCHIVED] } } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /api/categories/{id}/unarchive:
     parameters: [ { $ref: "#/components/parameters/Id" } ]
     post:
@@ -166,9 +171,9 @@ paths:
   /api/budgets/{yearMonth}:
     parameters: [ { $ref: "#/components/parameters/YearMonthPath" } ]
     get:
-      summary: Orçamento do mês; na primeira consulta copia o mês anterior (FR-015, R-08)
+      summary: Orçamento do mês; na primeira consulta copia o último mês com limites (FR-015, R-08)
       responses:
-        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/BudgetLine" } } } } }
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BudgetMonth" } } } }
   /api/budgets/{yearMonth}/{categoryId}:
     parameters:
       - { $ref: "#/components/parameters/YearMonthPath" }
@@ -231,7 +236,7 @@ components:
     NotFound: { description: Não encontrado, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   schemas:
-    Cents: { type: integer, format: int64, minimum: 1 }
+    Cents: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
     YearMonth: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
     EntryType: { enum: [EXPENSE, INCOME] }
     PaymentMethod: { enum: [PIX, DEBIT, CREDIT, CASH, BOLETO, OTHER] }
@@ -243,6 +248,9 @@ components:
         name: { type: string }
         type: { $ref: "#/components/schemas/EntryType" }
         archived: { type: boolean }
+        inUse:
+          type: boolean
+          description: "true se há lançamentos ou séries na categoria; a interface avisa que a exclusão vai arquivar (frontend-design.md §5.5)"
     CategoryInput:
       type: object
       required: [name, type]
@@ -279,15 +287,18 @@ components:
                 kind: { enum: [RECURRING, INSTALLMENT] }
                 installmentNumber: { type: [integer, "null"] }
                 totalInstallments: { type: [integer, "null"] }
+                totalCents:
+                  type: [integer, "null"]
+                  description: "Só parcelado: soma atual das parcelas; preenche 'Editar total da compra' (frontend-design.md §5.3)"
 
     InstallmentInput:
       type: object
-      required: [firstDate, totalCents, installments, type, description, categoryId, paymentMethod]
+      description: Só despesa (FR-018); a categoria deve ser do tipo EXPENSE.
+      required: [firstDate, totalCents, installments, description, categoryId, paymentMethod]
       properties:
         firstDate: { type: string, format: date }
         totalCents: { $ref: "#/components/schemas/Cents" }
         installments: { type: integer, minimum: 2, maximum: 120 }
-        type: { $ref: "#/components/schemas/EntryType" }
         description: { type: string, minLength: 1, maxLength: 120 }
         categoryId: { type: integer }
         paymentMethod: { $ref: "#/components/schemas/PaymentMethod" }
@@ -315,6 +326,16 @@ components:
             active: { type: boolean }
             endPeriod: { oneOf: [ { $ref: "#/components/schemas/YearMonth" }, { type: "null" } ] }
 
+    BudgetMonth:
+      type: object
+      required: [yearMonth, lines]
+      properties:
+        yearMonth: { $ref: "#/components/schemas/YearMonth" }
+        copiedFrom:
+          oneOf: [ { $ref: "#/components/schemas/YearMonth" }, { type: "null" } ]
+          description: "Mês de origem quando a cópia automática aconteceu NESTA consulta; null nas demais (aviso 'Limites copiados de …', frontend-design.md §5.4)"
+        lines: { type: array, items: { $ref: "#/components/schemas/BudgetLine" } }
+
     BudgetLine:
       type: object
       properties:
@@ -324,7 +345,7 @@ components:
         limitCents: { type: [integer, "null"] }
         actualCents: { type: integer }
         differenceCents: { type: [integer, "null"], description: "limit - actual; negativo quando estourou" }
-        percentUsed: { type: [number, "null"], description: "Apenas para exibição; cálculo de dinheiro não usa este campo" }
+        percentUsed: { type: [integer, "null"], description: "Inteiro, arredondado para baixo. Apenas para exibição; cálculo de dinheiro não usa este campo" }
 
     Problem:
       type: object
@@ -333,7 +354,7 @@ components:
         title: { type: string }
         status: { type: integer }
         detail: { type: string, description: "Mensagem em pt-BR" }
-        code: { type: string, description: "Ex.: CATEGORY_TYPE_MISMATCH, ARCHIVED_CATEGORY, INSTALLMENT_VALUE_SCOPE, PAST_START_NOT_CONFIRMED" }
+        code: { type: string, description: "Ex.: CATEGORY_TYPE_MISMATCH, ARCHIVED_CATEGORY, INSTALLMENT_VALUE_SCOPE, PAST_START_NOT_CONFIRMED, CATEGORY_HAS_ACTIVE_RECURRENCE, STORAGE_FAILURE (507, sem espaço ou falha de gravação)" }
         errors:
           type: array
           items: { type: object, properties: { field: { type: string }, message: { type: string } } }

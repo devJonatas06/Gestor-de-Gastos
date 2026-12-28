@@ -10,42 +10,43 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 A spec define o número mínimo e máximo de parcelas (o data-model usa 2–120)? [Gap, Spec §FR-018]
-- [ ] CHK002 Está definido se receitas também podem ser parceladas ou se parcelamento é só para despesas? [Gap, Spec §US5]
-- [ ] CHK003 Está definido o que "excluir este e os futuros" faz numa compra parcelada (e o rótulo n/N das que sobram)? [Gap, Spec §FR-025, Research §R-07]
-- [ ] CHK004 Está definida a regra de edição de data em lançamentos de série para cada alcance? [Gap, Research §R-07 CONFIRMAR]
-- [ ] CHK005 Está definido se um anexo de um lançamento de série é copiado para os demais ou fica só no lançamento? [Gap, Data-model §series]
-- [ ] CHK006 A tela "categorias e recorrências" define quais dados da recorrência são exibidos e editáveis (dia, valor, status)? [Gap, Spec §FR-027]
-- [ ] CHK007 Está definido se uma recorrência encerrada pode ser reativada? [Gap, Data-model §series]
+- [x] CHK001 A spec define o número mínimo e máximo de parcelas (o data-model usa 2–120)? [Gap, Spec §FR-018]
+- [x] CHK002 Está definido se receitas também podem ser parceladas ou se parcelamento é só para despesas? [Gap, Spec §US5]
+- [x] CHK003 Está definido o que "excluir este e os futuros" faz numa compra parcelada (e o rótulo n/N das que sobram)? [Gap, Spec §FR-025, Research §R-07]
+- [x] CHK004 Está definida a regra de edição de data em lançamentos de série para cada alcance? [Gap, Research §R-07 CONFIRMAR]
+- [x] CHK005 Está definido se um anexo de um lançamento de série é copiado para os demais ou fica só no lançamento? [Gap, Data-model §series]
+- [x] CHK006 A tela "categorias e recorrências" define quais dados da recorrência são exibidos e editáveis (dia, valor, status)? [Gap, Spec §FR-027]
+- [x] CHK007 Está definido se uma recorrência encerrada pode ser reativada? [Gap, Data-model §series]
 
 ## Requirement Clarity
 
-- [ ] CHK008 "Até o mês atual" em FR-023 deixa claro que o lançamento do mês corrente é gerado mesmo se o dia ainda não chegou? [Clarity, Spec §FR-023, §US6]
-- [ ] CHK009 O encerramento manual define a partir de qual mês nada mais é gerado (mês atual incluso ou não)? [Clarity, Spec §FR-022]
-- [ ] CHK010 O texto da confirmação de recorrência passada define o que é exibido (quantidade, primeira e última data)? [Clarity, Spec §FR-022]
-- [ ] CHK011 "Este e os futuros" está definido por data ou por ordem na série (importa quando um lançamento teve a data editada)? [Ambiguity, Spec §FR-025]
+- [x] CHK008 "Até o mês atual" em FR-023 deixa claro que o lançamento do mês corrente é gerado mesmo se o dia ainda não chegou? [Clarity, Spec §FR-023, §US6]
+- [x] CHK009 O encerramento manual define a partir de qual mês nada mais é gerado (mês atual incluso ou não)? [Clarity, Spec §FR-022]
+- [x] CHK010 O texto da confirmação de recorrência passada define o que é exibido (quantidade, primeira e última data)? [Clarity, Spec §FR-022]
+- [x] CHK011 "Este e os futuros" está definido por data ou por ordem na série (importa quando um lançamento teve a data editada)? [Ambiguity, Spec §FR-025]
 
 ## Requirement Consistency
 
-- [ ] CHK012 SC-003 ("soma das parcelas = total") é coerente com o caso de borda em que editar "só este" muda o total? [Conflict, Spec §SC-003, §Edge Cases]
-- [ ] CHK013 A premissa "recalcular sobrescreve parcelas editadas individualmente" é coerente com FR-025a? [Consistency, Spec §Assumptions, §FR-025a]
-- [ ] CHK014 A regra de último dia do mês é a mesma para parcelas e recorrências (FR-024 só cita recorrência)? [Consistency, Spec §FR-024, §Assumptions]
-- [ ] CHK015 "Excluir este e os futuros encerra a recorrência" é coerente com a regra de encerramento manual (lançamentos existentes permanecem)? [Consistency, Spec §Edge Cases, §FR-022]
+- [x] CHK012 SC-003 ("soma das parcelas = total") é coerente com o caso de borda em que editar "só este" muda o total? [Conflict, Spec §SC-003, §Edge Cases]
+- [x] CHK013 A premissa "recalcular sobrescreve parcelas editadas individualmente" é coerente com FR-025a? [Consistency, Spec §Assumptions, §FR-025a]
+- [x] CHK014 A regra de último dia do mês é a mesma para parcelas e recorrências (FR-024 só cita recorrência)? [Consistency, Spec §FR-024, §Assumptions]
+- [x] CHK015 "Excluir este e os futuros encerra a recorrência" é coerente com a regra de encerramento manual (lançamentos existentes permanecem)? [Consistency, Spec §Edge Cases, §FR-022]
 
 ## Scenario Coverage
 
-- [ ] CHK016 Há cenário de aceitação para excluir com "este e os futuros" (só edição tem)? [Coverage, Spec §US7]
-- [ ] CHK017 Há cenário para "só este" em recorrência, garantindo que o mês excluído não é regerado? [Coverage, Gap, Research §R-05]
-- [ ] CHK018 Há cenário para cancelar a confirmação de uma recorrência passada? [Coverage, Spec §US6 cenário 4]
+- [x] CHK016 Há cenário de aceitação para excluir com "este e os futuros" (só edição tem)? [Coverage, Spec §US7]
+- [x] CHK017 Há cenário para "só este" em recorrência, garantindo que o mês excluído não é regerado? [Coverage, Gap, Research §R-05]
+- [x] CHK018 Há cenário para cancelar a confirmação de uma recorrência passada? [Coverage, Spec §US6 cenário 4]
 
 ## Edge Case Coverage
 
-- [ ] CHK019 Estão definidos parcelamentos que atravessam o ano (dez → jan) e anos bissextos? [Edge Case, Spec §Edge Cases]
-- [ ] CHK020 Está definido o comportamento ao mover uma categoria usada como molde de recorrência para arquivada? [Edge Case, Gap]
-- [ ] CHK021 Está definido o que acontece com recorrências ativas se o relógio do computador voltar no tempo? [Edge Case, Gap]
+- [x] CHK019 Estão definidos parcelamentos que atravessam o ano (dez → jan) e anos bissextos? [Edge Case, Spec §Edge Cases]
+- [x] CHK020 Está definido o comportamento ao mover uma categoria usada como molde de recorrência para arquivada? [Edge Case, Gap]
+- [x] CHK021 Está definido o que acontece com recorrências ativas se o relógio do computador voltar no tempo? [Edge Case, Gap]
 
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
+- Revisão aprovada pelo desenvolvedor em 2026-12-28; respostas em spec.md (Clarifications, Session 2026-12-28) e research.md R-16

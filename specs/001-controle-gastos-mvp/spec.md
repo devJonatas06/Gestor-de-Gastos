@@ -18,6 +18,21 @@
 - Q: Se o usuário criar uma recorrência com data de início no passado, o app deve gerar os lançamentos dos meses que já passaram? → A: Sim, mas antes mostra quantos lançamentos serão gerados e pede confirmação.
 - Q: Ao editar o valor de uma parcela escolhendo "este e os futuros" ou "todos", o que deve acontecer com as parcelas? → A: O valor de uma parcela só pode ser editado com "só este"; para mudar o valor, o usuário edita o valor total da compra e as parcelas são recalculadas.
 
+### Session 2026-12-28 (revisão das checklists)
+
+- Q: Se o usuário pular um mês, de onde vêm os limites do orçamento? → A: Do último mês anterior que tenha limites, não só do imediatamente anterior.
+- Q: O que acontece ao arquivar uma categoria usada por uma recorrência ativa? → A: O app bloqueia; antes é preciso encerrar a recorrência ou trocar a categoria dela.
+- Q: "Este e os futuros" segue a data ou a ordem na série? → A: A ordem na série, mesmo que alguma data tenha sido editada.
+- Q: Dá para trocar a pasta de dados depois do primeiro uso? → A: Não no MVP, exceto pela tela de erro; o app não move arquivos.
+- Q: Qual o valor máximo? → A: R$ 9.999.999,99 por lançamento, total de compra parcelada ou limite de orçamento.
+- Q: Receitas podem ser parceladas? → A: Não, só despesas.
+- Q: O que acontece se o backend cair com o app aberto? → A: Aparece a tela de erro, e "Tentar novamente" o reinicia.
+- Q: Os dados em disco são criptografados pelo app? → A: Não; risco aceito.
+- Q: Como arredondar o percentual do orçamento? → A: Inteiro, arredondado para baixo.
+- Q: Como restaurar uma cópia de segurança? → A: Manualmente, com o passo a passo no README.
+- Q: Quais metas de tempo valem além do dashboard? → A: Telas em 2 s, abertura em 10 s e geração de recorrências em 2 s (SC-005, SC-009, SC-010).
+- Q: Desinstalar o app apaga os dados? → A: O desinstalador pergunta. Só apaga com um "sim" explícito; com "não" ou sem resposta, nada é apagado.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar receitas e despesas (Priority: P1)
@@ -69,6 +84,7 @@ O app já vem com categorias de despesa e receita. O usuário pode criar, renome
 2. **Given** uma categoria com lançamentos, **When** o usuário tenta excluí-la, **Then** ela é arquivada e os lançamentos permanecem com essa categoria.
 3. **Given** uma categoria arquivada, **When** o usuário cria um novo lançamento, **Then** ela não aparece entre as opções, mas continua visível no histórico e nos relatórios de meses passados.
 4. **Given** uma categoria sem lançamentos, **When** o usuário a exclui, **Then** ela é removida.
+5. **Given** uma categoria usada por uma recorrência ativa, **When** o usuário tenta excluí-la, **Then** o app não exclui nem arquiva e pede para encerrar a recorrência ou trocar a categoria dela.
 
 ---
 
@@ -88,6 +104,7 @@ O usuário define um limite de gasto por categoria de despesa para cada mês e a
 4. **Given** despesas acima do limite, **When** o usuário vê o orçamento, **Then** o progresso passa de 100% e nenhum alerta é disparado.
 5. **Given** uma categoria de receita, **When** o usuário tenta definir orçamento para ela, **Then** o sistema não permite.
 6. **Given** "Assinaturas" com limite em junho e arquivada em junho, **When** o usuário acessa o orçamento de um mês novo, **Then** "Assinaturas" não é copiada, e o limite de junho continua visível, identificado como "arquivada".
+7. **Given** limites definidos em abril e maio nunca aberto, **When** o usuário acessa o orçamento de junho, **Then** os limites de abril aparecem copiados para junho.
 
 ---
 
@@ -139,6 +156,10 @@ Ao editar ou excluir um lançamento que pertence a uma série (parcelada ou reco
 3. **Given** uma série de 12 lançamentos, **When** o usuário exclui o 5º e escolhe "todos", **Then** os 12 são excluídos.
 4. **Given** uma compra de R$ 100,00 em 3x, **When** o usuário edita a parcela 2 e escolhe "todos", **Then** o campo valor não pode ser alterado; os demais campos sim.
 5. **Given** uma compra de R$ 100,00 em 3x, **When** o usuário altera o valor total da compra para R$ 120,00, **Then** as 3 parcelas passam a ser R$ 40,00 cada, nas mesmas datas.
+6. **Given** uma recorrência com 12 lançamentos, **When** o usuário exclui o 5º com "este e os futuros", **Then** os lançamentos 1 a 4 permanecem, os 5 a 12 são excluídos e a recorrência é encerrada.
+7. **Given** uma compra em 10 parcelas, **When** o usuário exclui a 4ª com "este e os futuros", **Then** restam as parcelas 1/10, 2/10 e 3/10, com esses rótulos.
+8. **Given** uma recorrência ativa, **When** o usuário exclui o lançamento de maio com "só este" e reabre o app, **Then** maio não é gerado de novo.
+9. **Given** uma parcela 3 com a data mudada para depois da parcela 5, **When** o usuário edita a parcela 4 com "este e os futuros", **Then** mudam as parcelas 4 em diante, e a 3 não muda.
 
 ---
 
@@ -154,6 +175,7 @@ O usuário vê um relatório do mês comparando, por categoria de despesa, o lim
 
 1. **Given** orçamento e despesas em abril, **When** o usuário abre o relatório orçado x realizado de abril, **Then** cada categoria orçada mostra limite, realizado e diferença.
 2. **Given** despesas em uma categoria sem orçamento, **When** o usuário vê o relatório, **Then** a categoria aparece com realizado e sem limite.
+3. **Given** um limite de R$ 800,00 e R$ 600,00 de despesas em "Alimentação", **When** o usuário vê o relatório, **Then** a diferença é R$ 200,00 (positiva = sobra; negativa = estouro).
 
 ---
 
@@ -190,7 +212,16 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 - Anexo com tipo diferente de PDF/JPG/PNG ou maior que 10 MB: é recusado e o lançamento pode ser salvo sem ele.
 - Anexo cujo arquivo foi removido da pasta manualmente: o lançamento continua válido e o app indica que o anexo não foi encontrado.
 - Parcela editada individualmente com "só este": a soma das parcelas deixa de bater com o total original; o total da compra passa a ser a soma das parcelas.
-- Valores grandes (ex.: R$ 1.000.000,00) são somados sem perda de precisão.
+- Valores grandes (ex.: R$ 1.000.000,00) são somados sem perda de precisão; valores acima de R$ 9.999.999,99 são recusados (FR-002).
+- Pasta escolhida que já tem dados do app: os dados são reaproveitados, com as mesmas checagens de integridade e cópia de segurança.
+- Dados gravados por uma versão mais nova do app: o app não abre, explica o motivo e não altera nada.
+- App aberto de novo com uma janela já aberta: a janela existente vem para a frente, e nenhuma outra é criada.
+- Usuário cancela a escolha da pasta no primeiro uso: a tela continua igual, sem erro.
+- Mês só com receitas ou só com despesas: o outro total aparece como 0,00 e o saldo é calculado normalmente.
+- Limite alterado para menos do que já foi gasto: é aceito, e o percentual passa de 100%.
+- Falha ao apagar o arquivo de um anexo: a exclusão do lançamento vale, e a falha é registrada no log.
+- Relógio do computador atrasado: nada é apagado nem duplicado; a geração só volta quando houver mês faltante.
+- Categoria sem lançamentos, mas usada por uma série encerrada: é arquivada, não excluída.
 
 ## Requirements *(mandatory)*
 
@@ -199,9 +230,9 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 **Lançamentos**
 
 - **FR-001**: Usuários MUST poder criar, listar, editar e excluir lançamentos com data, valor, tipo (receita ou despesa), descrição, categoria, forma de pagamento, observação opcional e anexo opcional.
-- **FR-002**: O sistema MUST aceitar apenas valores maiores que zero; o tipo do lançamento define se ele soma ou subtrai do saldo.
+- **FR-002**: O sistema MUST aceitar apenas valores maiores que zero e até R$ 9.999.999,99 (vale também para o total de uma compra parcelada e para limites de orçamento); o tipo do lançamento define se ele soma ou subtrai do saldo.
 - **FR-003**: O sistema MUST armazenar e calcular valores com precisão exata de centavos, sem erros de arredondamento.
-- **FR-004**: O sistema MUST exigir descrição e categoria, e a categoria MUST ser do mesmo tipo do lançamento.
+- **FR-004**: O sistema MUST exigir descrição e categoria, e a categoria MUST ser do mesmo tipo do lançamento. O tipo de um lançamento avulso MAY ser alterado, o que exige escolher uma categoria do novo tipo; em lançamentos de série, o tipo MUST NOT mudar.
 - **FR-005**: O sistema MUST aceitar lançamentos com data futura.
 - **FR-006**: A exclusão de um lançamento MUST ser definitiva, após confirmação do usuário.
 - **FR-007**: A lista de lançamentos MUST permitir filtrar por mês e por categoria.
@@ -210,34 +241,34 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 **Categorias**
 
 - **FR-009**: O sistema MUST vir com as categorias iniciais: despesas (Moradia, Alimentação, Transporte, Saúde, Educação, Lazer, Assinaturas, Outros) e receitas (Salário, Rendimentos, Outros).
-- **FR-010**: Usuários MUST poder criar e renomear categorias, cada uma com tipo despesa ou receita.
-- **FR-011**: Ao excluir uma categoria com lançamentos, o sistema MUST arquivá-la em vez de excluí-la; categorias sem lançamentos são excluídas.
+- **FR-010**: Usuários MUST poder criar, renomear e desarquivar categorias, cada uma com tipo despesa ou receita e nome único dentro do tipo, sem diferenciar maiúsculas.
+- **FR-011**: Ao excluir uma categoria com lançamentos, o sistema MUST arquivá-la em vez de excluí-la; categorias sem lançamentos são excluídas. Se houver uma recorrência ativa na categoria, o sistema MUST NOT excluí-la nem arquivá-la e MUST explicar o motivo.
 - **FR-012**: Categorias arquivadas MUST NOT aparecer como opção em novos lançamentos e MUST continuar visíveis no histórico e relatórios.
 
 **Orçamento**
 
 - **FR-013**: Usuários MUST poder definir, por mês, um limite para cada categoria de despesa; categorias de receita não têm orçamento.
 - **FR-014**: O limite de uma categoria MUST poder ser diferente em cada mês, e alterar um mês MUST NOT alterar outros.
-- **FR-015**: Ao acessar um mês sem orçamento, o sistema MUST copiar automaticamente os limites do mês anterior, se existirem, apenas das categorias não arquivadas.
-- **FR-016**: A tela de orçamento MUST mostrar, por categoria, o realizado, o limite e o percentual de uso, sem alertas ou notificações.
+- **FR-015**: Ao acessar um mês sem orçamento, o sistema MUST copiar automaticamente os limites do último mês anterior que tenha limites, se existir, apenas das categorias não arquivadas.
+- **FR-016**: A tela de orçamento MUST mostrar, por categoria, o realizado, o limite e o percentual de uso (número inteiro, arredondado para baixo), sem alertas ou notificações.
 - **FR-017**: Lançamentos com data futura dentro do mês MUST contar no realizado do mês.
 - **FR-019**: Ao arquivar uma categoria com orçamento definido, o sistema MUST manter os limites já existentes (meses passados, mês atual e meses futuros já abertos) e MUST NOT copiá-la para meses novos; na tela de orçamento, limites de categorias arquivadas MUST aparecer identificados como "arquivada".
 
 **Parcelamento e recorrência**
 
-- **FR-018**: Ao criar uma compra parcelada, o sistema MUST gerar todas as parcelas de uma vez, uma por mês a partir da data da primeira, cada uma identificada pelo número da parcela e total (ex.: 2/3).
+- **FR-018**: O parcelamento MUST valer só para despesas. Ao criar uma compra parcelada, o sistema MUST gerar todas as parcelas de uma vez, uma por mês a partir da data da primeira, cada uma identificada pelo número da parcela e total (ex.: 2/3).
 - **FR-020**: A divisão do valor em parcelas MUST distribuir os centavos restantes na última parcela, e a soma das parcelas MUST ser igual ao valor total.
 - **FR-021**: Cada parcela MUST contar no orçamento e nos relatórios do mês do seu vencimento.
-- **FR-022**: Usuários MUST poder criar recorrências mensais, sem data de término, e encerrá-las manualmente. A data de início MAY ficar no passado; nesse caso, o sistema MUST informar quantos lançamentos serão gerados até o mês atual e só gerá-los após confirmação do usuário.
+- **FR-022**: Usuários MUST poder criar recorrências mensais, sem data de término, e encerrá-las manualmente. A data de início MAY ficar no passado; nesse caso, o sistema MUST informar quantos lançamentos serão gerados até o mês atual e só gerá-los após confirmação do usuário. Ao encerrar, o lançamento do mês atual permanece e nada é gerado a partir do mês seguinte.
 - **FR-023**: Ao abrir o app, o sistema MUST gerar os lançamentos recorrentes que faltam até o mês atual, sem nunca duplicar um lançamento já gerado para o mesmo mês.
 - **FR-024**: Quando o dia de referência não existe no mês, o sistema MUST usar o último dia daquele mês.
-- **FR-025**: Ao editar ou excluir um lançamento de série, o sistema MUST perguntar o alcance (só este, este e os futuros, todos) e aplicar a mudança apenas aos lançamentos correspondentes. Em séries parceladas, o valor de uma parcela MUST ser editável apenas com o alcance "só este"; com "este e os futuros" ou "todos", só os demais campos (descrição, categoria, forma de pagamento, observação) podem ser alterados.
+- **FR-025**: Ao editar ou excluir um lançamento de série, o sistema MUST perguntar o alcance (só este, este e os futuros, todos) e aplicar a mudança apenas aos lançamentos correspondentes. "Este e os futuros" MUST seguir a ordem original na série (número da parcela ou mês da recorrência), não a data. Em séries parceladas, o valor de uma parcela MUST ser editável apenas com o alcance "só este"; com "este e os futuros" ou "todos", só os demais campos (descrição, categoria, forma de pagamento, observação) podem ser alterados.
 - **FR-025a**: Usuários MUST poder editar o valor total de uma compra parcelada; o sistema MUST então recalcular todas as parcelas pela mesma regra de divisão (FR-020), mantendo quantidade e datas, de modo que a soma das parcelas seja igual ao novo total.
 
 **Relatórios e telas**
 
 - **FR-026**: O sistema MUST oferecer, por mês: resumo (receitas, despesas, saldo), gastos por categoria e orçado x realizado.
-- **FR-027**: O sistema MUST ter as telas: dashboard do mês, lista de lançamentos, orçamento do mês, e gestão de categorias e recorrências.
+- **FR-027**: O sistema MUST ter as telas: dashboard do mês, lista de lançamentos, orçamento do mês, gestão de categorias e gestão de recorrências (as duas últimas em telas separadas; ver frontend-design.md D25).
 - **FR-028**: Toda a interface MUST estar em português do Brasil e os valores em reais (R$), no formato brasileiro (ex.: R$ 1.234,56).
 
 **Anexos**
@@ -252,8 +283,24 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 - **FR-033**: Na primeira execução, o usuário MUST escolher a pasta onde os dados ficam; a escolha é lembrada.
 - **FR-034**: O app MUST aceitar comunicação apenas do próprio computador e apenas da sua própria interface, impedindo que outros programas ou outras máquinas acessem os dados.
 - **FR-035**: Antes de qualquer atualização da estrutura dos dados, o sistema MUST criar uma cópia de segurança automática.
-- **FR-036**: Se a pasta de dados estiver inacessível, os dados corrompidos ou uma atualização falhar, o sistema MUST mostrar uma tela de erro clara, em pt-BR, e MUST NOT alterar nenhum dado.
+- **FR-036**: Se a pasta de dados estiver inacessível, os dados corrompidos ou de uma versão mais nova do app, ou uma atualização falhar, o sistema MUST mostrar uma tela de erro clara, em pt-BR, e MUST NOT alterar nenhum dado.
 - **FR-037**: O app MUST funcionar em Linux e Windows.
+- **FR-038**: Se o backend encerrar com o app aberto, o sistema MUST mostrar a tela de erro, e "Tentar novamente" MUST reiniciá-lo.
+- **FR-043**: O app MUST permitir uma só janela por usuário do computador; abri-lo de novo MUST trazer a janela existente para a frente.
+- **FR-039**: Operações que alteram vários registros (gerar parcelas ou recorrências, recalcular, editar ou excluir série, copiar orçamento) MUST ser aplicadas por inteiro ou não ser aplicadas.
+- **FR-040**: Se faltar espaço em disco ao gravar dados, anexo ou cópia de segurança, o sistema MUST cancelar a operação por inteiro e informar o motivo.
+- **FR-041**: Os logs MUST NOT conter valores, descrições, nomes de categorias ou de anexos, nem o token de sessão. O caminho da pasta de dados só aparece em erros de inicialização.
+- **FR-042**: O desinstalador MUST perguntar se o usuário também quer apagar os dados, com "não" como padrão. Só um "sim" explícito apaga; "não", fechar a pergunta, desinstalação silenciosa e atualização do app MUST NOT apagar nada. Ao apagar, o sistema MUST remover apenas os arquivos do app (banco, anexos e cópias de segurança), nunca outros arquivos da pasta. No Linux, o AppImage não tem desinstalador: os dados permanecem, e o README explica como apagá-los.
+
+### Documentos normativos
+
+Estes documentos completam a spec, e suas regras são requisitos:
+
+- [data-model.md](./data-model.md): tamanhos de campo, limites (ex.: 2 a 120 parcelas), unicidade e ciclo de vida.
+- [contracts/desktop-runtime.md](./contracts/desktop-runtime.md): detecção de falhas, mensagens e ações da tela de erro, tempo-limite de 60 s.
+- [contracts/openapi.yaml](./contracts/openapi.yaml): operações e erros da API local.
+- [frontend-design.md](./frontend-design.md): ordenação, estados vazios, gráficos, formatos de entrada, teclado, contraste e tamanho mínimo da janela.
+- [research.md](./research.md): segurança local (R-12), anexos (R-10), séries (R-07) e plataformas (R-14, x64).
 
 ### Key Entities *(include if feature involves data)*
 
@@ -267,24 +314,31 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 
 ### Measurable Outcomes
 
-- **SC-001**: O usuário registra um lançamento simples em menos de 30 segundos.
+- **SC-001**: O usuário registra um lançamento avulso sem anexo em menos de 30 segundos, medidos de abrir o formulário até ele aparecer na lista.
 - **SC-002**: Em 100% dos casos de teste, os totais do resumo mensal, de gastos por categoria e de orçado x realizado batem exatamente, ao centavo, com a soma manual dos lançamentos.
 - **SC-003**: Em 100% dos casos de teste, a soma das parcelas de uma compra parcelada é igual ao valor total.
 - **SC-004**: Abrir o app várias vezes no mesmo mês, ou após meses sem uso, nunca gera lançamento recorrente duplicado (0 duplicatas nos testes).
-- **SC-005**: O dashboard do mês abre em menos de 2 segundos com até 5 anos de lançamentos (cerca de 20.000 registros).
+- **SC-005**: O dashboard, a lista de lançamentos e o orçamento do mês abrem, cada um, em menos de 2 segundos com até 5 anos de lançamentos (cerca de 20.000 registros).
 - **SC-006**: Em todos os cenários de falha simulados (pasta inacessível, dados corrompidos, atualização falha), nenhum dado é perdido ou alterado e o usuário vê uma mensagem que explica o problema.
 - **SC-007**: O app funciona por completo com o computador desconectado da internet.
-- **SC-008**: Um usuário novo consegue registrar o primeiro gasto e ver o resumo do mês sem ajuda externa.
+- **SC-008**: Uma pessoa que nunca usou o app consegue registrar o primeiro gasto e ver o resumo do mês sem ajuda.
+- **SC-009**: O app abre em menos de 10 segundos, do clique até o dashboard.
+- **SC-010**: A geração de 12 meses faltantes de 20 recorrências (240 lançamentos) leva menos de 2 segundos.
+
+As metas de tempo são medidas no computador do desenvolvedor, com a configuração anotada junto do resultado (quickstart.md §7).
 
 ## Assumptions
 
-- Um único usuário por instalação; não há login nem senha (a proteção é o próprio acesso ao computador).
+- Um único usuário por instalação; não há login nem senha (a proteção é o próprio acesso ao computador). Risco aceito.
+- Banco, anexos e cópias de segurança não são criptografados pelo app; quem acessa a pasta lê os dados. Risco aceito: a defesa é a conta do sistema e, se o usuário quiser, a criptografia de disco.
+- A pasta de dados não muda depois do primeiro uso, exceto pela tela de erro. Para mudá-la, o usuário move a pasta com o app fechado.
+- A restauração de uma cópia de segurança é manual, com passo a passo no README.
 - Moeda única: real (BRL). Datas no formato brasileiro na interface.
 - A lista inicial de categorias segue a proposta do rascunho e pode ser editada pelo usuário.
 - A primeira parcela de uma compra parcelada vence na data informada; as demais no mesmo dia dos meses seguintes (ou no último dia do mês, quando o dia não existir).
 - Ao recalcular parcelas por mudança do valor total (FR-025a), parcelas já editadas individualmente ("só este") também são recalculadas; o novo total prevalece.
 - Em séries recorrentes, o valor pode ser editado com qualquer alcance, pois não há total a preservar.
-- A cópia automática de orçamento considera apenas o mês imediatamente anterior.
+- A cópia automática de orçamento usa o último mês anterior que tenha limites, mesmo que haja meses sem limites no meio.
 - Cópias de segurança automáticas ficam na pasta de dados; não há rotina de limpeza no MVP.
 - O visual e o layout serão definidos em etapa posterior; esta especificação define só o conteúdo de cada tela.
 - **Fora do MVP**: contas, carteiras e cartão de crédito (fatura); multi-moeda; múltiplos usuários; importação, exportação e backup manual; atualização automática do app; alertas e notificações.

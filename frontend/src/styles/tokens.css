@@ -1,0 +1,66 @@
+/* Tokens de frontend-design.md §3. Componentes não usam cor, tamanho ou espaço fora daqui. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-muted: #f3f3f1;
+  --surface-hover: #efefec;
+  --border: #e4e4e0;
+  --border-strong: #cfcfca;
+  --text: #1c1e1f;
+  --text-secondary: #55595c;
+  --text-muted: #676c6f;
+  --accent: #1f5f6b;
+  --accent-soft: rgba(31, 95, 107, 0.1);
+  --on-accent: #ffffff;
+  --expense: #b3403a;
+  --income: #2f7a4d;
+  --bar: #8a8f92;
+  --veil: rgba(0, 0, 0, 0.25);
+
+  --font: system-ui, -apple-system, 'Segoe UI', Ubuntu, Cantarell, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
+  --fs-md: 15px;
+  --fs-lg: 22px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --row-h: 32px;
+  --sidebar-w: 132px;
+  --panel-w: 280px;
+  --dialog-w: 330px;
+  --radius: 4px;
+  --radius-dialog: 6px;
+  --focus: 2px solid var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191a;
+    --surface: #1f2224;
+    --surface-muted: #1b1e20;
+    --surface-hover: #262a2c;
+    --border: #2e3234;
+    --border-strong: #3d4245;
+    --text: #e6e8e8;
+    --text-secondary: #a6acae;
+    --text-muted: #8a9194;
+    --accent: #5fa3af;
+    --accent-soft: rgba(95, 163, 175, 0.14);
+    --on-accent: #0e1a1c;
+    --expense: #e07a72;
+    --income: #6fbf8c;
+    --bar: #6e7578;
+    --veil: rgba(0, 0, 0, 0.45);
+  }
+}
