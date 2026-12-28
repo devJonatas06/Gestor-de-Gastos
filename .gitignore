@@ -34,3 +34,9 @@ Thumbs.db
 
 # Claude Code: configurações locais
 .claude/settings.local.json
+
+# IntelliJ: estado pessoal da IDE e do Claude Code (não versionar)
+.idea/claudeCodeEditorTabs.xml
+.idea/claudeCodeTabState.xml
+.idea/misc.xml
+.idea/workspace.xml
