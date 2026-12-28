@@ -18,7 +18,7 @@ A entrega segue as fases do rascunho: backend completo e testado, depois o front
 
 **Language/Version**: Java 21 (backend); TypeScript 5.x (frontend e Electron)
 
-**Primary Dependencies**: Spring Boot 4.0.x (Web MVC, Data JPA, Validation), Flyway, `sqlite-jdbc`, `hibernate-community-dialects`, springdoc-openapi 3.x; React 19, Vite, React Router (hash), TanStack Query, Recharts; Electron + electron-builder
+**Primary Dependencies**: Spring Boot 4.0.x (Web MVC, Data JPA, Validation), Flyway, `sqlite-jdbc`, `hibernate-community-dialects`, springdoc-openapi 3.x; React 19, Vite, CSS Modules (tokens próprios, sem biblioteca de UI ou gráficos), React Router (hash), TanStack Query; Electron + electron-builder
 
 **Storage**: SQLite (`gastos.db`) em pasta escolhida pelo usuário; anexos em `attachments/`, backups em `backups/` na mesma pasta
 

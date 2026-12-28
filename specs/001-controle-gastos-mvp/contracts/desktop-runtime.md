@@ -54,6 +54,8 @@ window.gastos = {
 
 Nada além disso é exposto (`nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`).
 
+O frontend é carregado de `app://gastos/index.html`, um protocolo registrado com `protocol.handle` que serve `resources/frontend/`. Essa é a única origem aceita pelo CORS do backend fora do perfil `dev` (R-12). Janela: `minWidth: 1024`, `minHeight: 640`.
+
 ## 5. Primeiro uso
 
 1. O Electron lê `userData/config.json`. Se não houver `dataDir`, mostra a tela "Escolha onde guardar seus dados".

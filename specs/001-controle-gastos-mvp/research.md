@@ -76,18 +76,19 @@ Cada item segue o formato: decisão, motivo e alternativas consideradas. A stack
 
 ## R-12 Segurança local
 
-- **Decisão**: o backend escuta em `127.0.0.1` com `server.port=0` (porta aleatória) e informa a porta real ao Electron por stdout. O Electron gera um token aleatório de 32 bytes por sessão e o passa por variável de ambiente. Um filtro exige o header `X-Session-Token` em `/api/**` (comparação em tempo constante). CORS fica restrito à origem do app. Swagger desligado fora do perfil `dev`.
+- **Decisão**: o backend escuta em `127.0.0.1` com `server.port=0` (porta aleatória) e informa a porta real ao Electron por stdout. O Electron gera um token aleatório de 32 bytes por sessão e o passa por variável de ambiente. Um filtro exige o header `X-Session-Token` em `/api/**` (comparação em tempo constante). CORS fica restrito à origem do app: `app://gastos` (protocolo registrado pelo Electron, R-14) e, só no perfil `dev`, `http://127.0.0.1:5173` (Vite), para desenvolver o frontend contra o backend real. Swagger desligado fora do perfil `dev`.
 - **Motivo**: FR-034. Impede o acesso de outras máquinas (bind em loopback) e de outros processos/sites locais (token desconhecido).
 
 ## R-13 Frontend
 
-- **Decisão**: React 19 + Vite + TypeScript + Recharts, React Router em modo hash (funciona carregado do disco), TanStack Query para cache e invalidação, Vitest + Testing Library. Formatação com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`. A entrada de valores é convertida para centavos inteiros sem passar por `float`.
+- **Decisão**: React 19 + Vite + TypeScript, CSS Modules com tokens próprios (sem biblioteca de componentes nem de gráficos; as barras do dashboard são CSS), React Router em modo hash (funciona carregado do disco), TanStack Query para cache e invalidação, Vitest + Testing Library. Formatação com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`. A entrada de valores é convertida para centavos inteiros sem passar por `float`.
 - **Motivo**: definido no rascunho. O modo hash evita configurar servidor para rotas.
+- **Atualização (2026-12-28)**: o Recharts saiu e o visual foi definido no grill me; ver [frontend-design.md](./frontend-design.md) (D04, D19).
 - **Atenção**: a descrição da skill `code-review-gastos` menciona **Next.js em export estático**, mas o rascunho define **Vite**. Este plano segue o rascunho. Se o correto for Next.js, R-13 e a estrutura do `frontend/` mudam.
 
 ## R-14 Desktop e empacotamento
 
-- **Decisão**: Electron com `contextIsolation: true`, `nodeIntegration: false` e um preload que expõe só `getApiConfig()` (URL base e token) e `chooseDataDir()`. A pasta de dados escolhida fica em `app.getPath('userData')/config.json`. O JRE é gerado por `jlink` (módulos via `jdeps`) por plataforma e empacotado com o JAR com electron-builder: AppImage no Linux, NSIS no Windows. Os builds de cada sistema rodam em GitHub Actions com matriz `ubuntu-latest`/`windows-latest`.
+- **Decisão**: Electron com `contextIsolation: true`, `nodeIntegration: false` e um preload que expõe só `getApiConfig()` (URL base e token) e `chooseDataDir()`. O frontend é servido por um protocolo próprio `app://gastos` (`protocol.handle`), que dá ao app uma origem fixa para o CORS em vez de `file://` (origem `null`). Janela com mínimo de 1024×640 (frontend-design.md D10). A pasta de dados escolhida fica em `app.getPath('userData')/config.json`. O JRE é gerado por `jlink` (módulos via `jdeps`) por plataforma e empacotado com o JAR com electron-builder: AppImage no Linux, NSIS no Windows. Os builds de cada sistema rodam em GitHub Actions com matriz `ubuntu-latest`/`windows-latest`.
 - **Motivo**: definido no rascunho. O `jlink` não faz cross-compile de JRE, por isso a matriz de CI.
 
 ## R-15 Qualidade

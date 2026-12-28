@@ -64,21 +64,21 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T016 Escrever backend/src/main/resources/db/migration/V1__schema.sql com todas as tabelas, CHECKs e índices de data-model.md: `category.*`, `entry.*`, `series.*`, `series_skip.*`, `budget.*`, `budget_month.*`
 - [ ] T017 [P] Escrever backend/src/main/resources/db/migration/V2__seed_categories.sql com as 8 categorias de despesa e as 3 de receita (spec FR-009; data-model.md `category.name`, `category.type`)
 - [ ] T018 Implementar o `FlywayMigrationStrategy` com backup `VACUUM INTO` quando há migração pendente e o banco já existe, e as saídas 13 (`BACKUP_FAILED`) e 14 (`MIGRATION_FAILED`), em backend/src/main/java/com/gastos/config/BackupBeforeMigrationStrategy.java (research.md R-11)
-- [ ] T019 [P] Implementar o filtro `X-Session-Token` para `/api/**` (token da env `GASTOS_SESSION_TOKEN`, comparação com `MessageDigest.isEqual`) e o CORS restrito, em backend/src/main/java/com/gastos/config/SessionTokenFilter.java e backend/src/main/java/com/gastos/config/WebConfig.java (research.md R-12)
+- [ ] T019 [P] Implementar o filtro `X-Session-Token` para `/api/**` (token da env `GASTOS_SESSION_TOKEN`, comparação com `MessageDigest.isEqual`) e o CORS restrito (origem `app://gastos`; no perfil `dev` também `http://127.0.0.1:5173`), em backend/src/main/java/com/gastos/config/SessionTokenFilter.java e backend/src/main/java/com/gastos/config/WebConfig.java (research.md R-12)
 - [ ] T020 [P] Criar os enums `EntryType` (data-model.md `category.type`, `entry.type`) e `PaymentMethod` (data-model.md `entry.payment_method`) e os conversores `LocalDateConverter`/`YearMonthConverter` (TEXT ISO; research.md R-03) em backend/src/main/java/com/gastos/shared/
-- [ ] T021 [P] Implementar `BusinessException` (com `code`) e `GlobalExceptionHandler` retornando ProblemDetail com `code`, `detail` em pt-BR e `errors[]` (contracts/openapi.yaml `Problem`) em backend/src/main/java/com/gastos/shared/
+- [ ] T021 [P] Implementar `BusinessException` (com `code`) e `GlobalExceptionHandler` retornando ProblemDetail com `code`, `detail` em pt-BR e `errors[]` (contracts/openapi.yaml `Problem`), usando os textos de frontend-design.md §8 em backend/src/main/java/com/gastos/shared/
 - [ ] T022 [P] Criar o bean `Clock` (permite fixar o "mês atual" nos testes) em backend/src/main/java/com/gastos/config/ClockConfig.java
 - [ ] T023 [P] Restringir springdoc e Swagger UI ao perfil `dev` em backend/src/main/resources/application-dev.yml e backend/src/main/java/com/gastos/config/OpenApiConfig.java
 - [ ] T024 Implementar o listener `ApplicationReadyEvent` de menor precedência que imprime `GASTOS_READY {"port":N}` em stdout (contracts/desktop-runtime.md §2) em backend/src/main/java/com/gastos/config/ReadySignalListener.java
 - [ ] T025 [P] Criar `GET /api/health` em backend/src/main/java/com/gastos/config/HealthController.java
-- [ ] T026 Criar a entidade `Category` (data-model.md `category.id`, `category.name`, `category.type`, `category.archived`), `CategoryRepository` e `GET /api/categories` (filtros `type`, `includeArchived`), usados por todas as histórias, em backend/src/main/java/com/gastos/category/
+- [ ] T026 Criar a entidade `Category` (data-model.md `category.id`, `category.name`, `category.type`, `category.archived`), `CategoryRepository` e `GET /api/categories` (filtros `type`, `includeArchived`; resposta com `inUse` = tem lançamentos, contracts/openapi.yaml `Category`), usados por todas as histórias, em backend/src/main/java/com/gastos/category/
 
 ### Implementação da fundação (frontend)
 
 - [ ] T027 [P] Gerar os tipos a partir de specs/001-controle-gastos-mvp/contracts/openapi.yaml (script `npm run gen:api`) em frontend/src/api/schema.d.ts e criar o cliente HTTP (baseUrl e token de `window.gastos.getApiConfig()` ou de `VITE_API_URL`/`VITE_API_TOKEN`; ProblemDetail → erro tipado) em frontend/src/api/client.ts
 - [ ] T028 [P] Implementar parse e format BRL ↔ centavos sem float (`"1.234,56"` → 123456; 123456 → `"R$ 1.234,56"`), com testes, em frontend/src/lib/money.ts e frontend/src/lib/money.test.ts
 - [ ] T029 [P] Implementar os utilitários de data (dd/mm/aaaa, `YearMonth` anterior/seguinte, mês atual) com testes em frontend/src/lib/dates.ts e frontend/src/lib/dates.test.ts
-- [ ] T030 Criar `HashRouter` com as rotas (dashboard, lançamentos, orçamento, categorias, recorrências, primeiro uso, erro), o layout com navegação em pt-BR e o seletor de mês, em frontend/src/App.tsx, frontend/src/components/Layout.tsx e frontend/src/components/MonthPicker.tsx
+- [ ] T030 Criar os tokens e temas claro/escuro de frontend-design.md §3 em frontend/src/styles/tokens.css; o `HashRouter` com as rotas (resumo, lançamentos, orçamento, categorias, recorrências, primeiro uso, erro); o layout de §4 (barra lateral só texto, seletor de mês, rodapé de atalhos); os atalhos e a ajuda `?` de §6, em frontend/src/App.tsx, frontend/src/components/Layout.tsx, frontend/src/components/MonthPicker.tsx e frontend/src/components/ShortcutsHelp.tsx
 
 **Checkpoint**: `mvn verify` passa com a fundação, o backend sobe com `GASTOS_READY`, e o frontend abre o layout vazio
 
@@ -102,7 +102,7 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 - [ ] T036 [US1] Criar a entidade `Entry` (data-model.md `entry.id`, `entry.date`, `entry.amount_cents`, `entry.type`, `entry.description`, `entry.category_id`, `entry.payment_method`, `entry.note`, `entry.attachment_path`, `entry.attachment_name`, `entry.series_id`, `entry.installment_number`, `entry.series_period`) em backend/src/main/java/com/gastos/entry/Entry.java
 - [ ] T037 [US1] Criar `EntryRepository` com consulta por faixa de datas do mês e categoria opcional, ordenada por data desc e id desc, em backend/src/main/java/com/gastos/entry/EntryRepository.java
-- [ ] T038 [P] [US1] Criar os DTOs `EntryInput`/`EntryResponse` com Bean Validation conforme contracts/openapi.yaml `EntryInput`/`Entry` (limites de data-model.md `entry.description`, `entry.note`, `entry.amount_cents`) em backend/src/main/java/com/gastos/entry/EntryDtos.java
+- [ ] T038 [P] [US1] Criar os DTOs `EntryInput`/`EntryResponse` com Bean Validation conforme contracts/openapi.yaml `EntryInput`/`Entry`, incluindo `series.totalCents` em parcelados (limites de data-model.md `entry.description`, `entry.note`, `entry.amount_cents`) em backend/src/main/java/com/gastos/entry/EntryDtos.java
 - [ ] T039 [US1] Implementar `EntryService` (criar, listar, detalhar, editar e excluir avulsos; regra de tipo igual ao da categoria, com códigos `CATEGORY_TYPE_MISMATCH`/`ARCHIVED_CATEGORY`) em backend/src/main/java/com/gastos/entry/EntryService.java
 - [ ] T040 [US1] Implementar `EntryController` (`GET/POST /api/entries`, `GET/PUT/DELETE /api/entries/{id}`) em backend/src/main/java/com/gastos/entry/EntryController.java
 - [ ] T041 [US1] Implementar `AttachmentStorage` (validação por assinatura, `<dataDir>/attachments/<uuid>.<ext>`, remoção em `afterCommit`; research.md R-10) em backend/src/main/java/com/gastos/entry/AttachmentStorage.java
@@ -113,6 +113,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T046 [US1] Implementar a página de lançamentos (lista do mês, filtro de categoria, novo/editar em diálogo, exclusão com confirmação, estado vazio) em frontend/src/pages/EntriesPage.tsx
 
 **Checkpoint**: US1 funciona sozinha: lançamentos avulsos completos pela API e pela interface
+
+> **▶ Ponto de frontend F1**: com T036–T042 prontos, faça T027–T030 e T043–T046 (ver "Pontos de entrada do frontend").
 
 ---
 
@@ -133,10 +135,12 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T050 [US2] Implementar `ReportService.summary` e `ReportService.byCategory` em backend/src/main/java/com/gastos/report/ReportService.java
 - [ ] T051 [US2] Implementar `GET /api/reports/{yearMonth}/summary` e `/by-category` em backend/src/main/java/com/gastos/report/ReportController.java
 - [ ] T052 [P] [US2] Criar os hooks de relatório em frontend/src/api/reports.ts
-- [ ] T053 [P] [US2] Implementar o gráfico de gastos por categoria (Recharts) em frontend/src/components/charts/CategoryChart.tsx
+- [ ] T053 [P] [US2] Implementar as barras horizontais de gastos por categoria em CSS (frontend-design.md §5.1, D19) e remover a dependência `recharts` de frontend/package.json, em frontend/src/components/CategoryBars.tsx
 - [ ] T054 [US2] Implementar a página do dashboard (cards de receitas, despesas e saldo + gráfico + seletor de mês) em frontend/src/pages/DashboardPage.tsx
 
 **Checkpoint**: US1 + US2 entregam o núcleo do app (registrar e ver o mês)
+
+> **▶ Ponto de frontend F2**: com T049–T051 prontos, faça T052–T054.
 
 ---
 
@@ -157,7 +161,7 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T058 [P] [US9] Implementar o mapa código → mensagem pt-BR e as ações permitidas de contracts/desktop-runtime.md §3 em electron/src/errors.ts
 - [ ] T059 [US9] Implementar o spawn do backend (JRE embutido ou `java` do sistema em dev; token aleatório de 32 bytes via env; argumentos de §1; leitura de stdout/stderr; timeout 60 s; encerramento em até 10 s) em electron/src/backend.ts
 - [ ] T060 [US9] Implementar o preload `window.gastos` (`getApiConfig`, `chooseDataDir`, `openPath`), sem mais nada exposto, em electron/src/preload.ts
-- [ ] T061 [US9] Implementar o ciclo de vida (janela com `contextIsolation`, `sandbox`, sem `nodeIntegration`; sem `dataDir` → `#/primeiro-uso`; falha → `#/erro?code=…`; sucesso → dashboard; diálogo nativo de pasta) em electron/src/main.ts
+- [ ] T061 [US9] Implementar o ciclo de vida (janela com `contextIsolation`, `sandbox`, sem `nodeIntegration`, `minWidth: 1024`, `minHeight: 640`; protocolo `app://gastos` servindo o frontend (contracts/desktop-runtime.md §4); sem `dataDir` → `#/primeiro-uso`; falha → `#/erro?code=…`; sucesso → dashboard; diálogo nativo de pasta) em electron/src/main.ts
 - [ ] T062 [P] [US9] Implementar a tela de primeiro uso (explicação + botão "Escolher pasta") em frontend/src/pages/FirstRunPage.tsx
 - [ ] T063 [P] [US9] Implementar a tela de erro (mensagem por código, botões Tentar novamente / Escolher outra pasta / Abrir pasta de backups / Fechar) em frontend/src/pages/StartupErrorPage.tsx
 - [ ] T064 [US9] Integrar os scripts de dev (`npm run dev` sobe Vite + Electron + backend via `mvn spring-boot:run`) em electron/package.json
@@ -174,7 +178,7 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 ### Tests for User Story 3
 
-- [ ] T065 [P] [US3] Teste unitário de `CategoryService` (nome único por tipo sem diferenciar maiúsculas, troca de tipo bloqueada com lançamentos, excluir → `DELETED` ou `ARCHIVED`, desarquivar) em backend/src/test/java/com/gastos/category/CategoryServiceTest.java
+- [ ] T065 [P] [US3] Teste unitário de `CategoryService` (`inUse` correto, nome único por tipo sem diferenciar maiúsculas, troca de tipo bloqueada com lançamentos, excluir → `DELETED` ou `ARCHIVED`, desarquivar) em backend/src/test/java/com/gastos/category/CategoryServiceTest.java
 - [ ] T066 [P] [US3] Teste de integração de `POST/PUT/DELETE /api/categories` e `/unarchive` (409 em nome duplicado) em backend/src/test/java/com/gastos/category/CategoryControllerIT.java
 
 ### Implementation for User Story 3
@@ -184,6 +188,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T069 [US3] Implementar a página de categorias (listas por tipo, arquivadas separadas, criar, renomear, excluir com aviso de arquivamento, desarquivar) em frontend/src/pages/CategoriesPage.tsx
 
 **Checkpoint**: US3 independente; categorias arquivadas somem do `EntryForm` (US1)
+
+> **▶ Ponto de frontend F3**: com T067–T068 prontos, faça T069.
 
 ---
 
@@ -195,17 +201,19 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 ### Tests for User Story 4
 
-- [ ] T070 [P] [US4] Teste de integração de `BudgetService` (cópia só na primeira consulta via `budget_month`, só categorias não arquivadas, meses independentes, receita → 422, limite ≤ 0 → 422, estouro > 100% sem alerta, rótulo arquivada) em backend/src/test/java/com/gastos/budget/BudgetServiceIT.java
+- [ ] T070 [P] [US4] Teste de integração de `BudgetService` (cópia só na primeira consulta via `budget_month`, `copiedFrom` preenchido só nessa consulta, só categorias não arquivadas, meses independentes, receita → 422, limite ≤ 0 → 422, estouro > 100% sem alerta, rótulo arquivada) em backend/src/test/java/com/gastos/budget/BudgetServiceIT.java
 
 ### Implementation for User Story 4
 
 - [ ] T071 [P] [US4] Criar as entidades `Budget` (data-model.md `budget.id`, `budget.category_id`, `budget.year_month`, `budget.limit_cents`) e `BudgetMonth` (data-model.md `budget_month.year_month`) com os repositórios em backend/src/main/java/com/gastos/budget/
-- [ ] T072 [US4] Implementar `BudgetService` (consulta do mês com cópia transacional do mês anterior, research.md R-08; definir e remover limite só de categoria `EXPENSE`; linhas com realizado, diferença e percentual) em backend/src/main/java/com/gastos/budget/BudgetService.java
+- [ ] T072 [US4] Implementar `BudgetService` (consulta do mês com cópia transacional do mês anterior, research.md R-08; definir e remover limite só de categoria `EXPENSE`; linhas com realizado, diferença e percentual; resposta `BudgetMonth` com `copiedFrom` preenchido só na consulta que fez a cópia) em backend/src/main/java/com/gastos/budget/BudgetService.java
 - [ ] T073 [US4] Implementar `GET /api/budgets/{yearMonth}` e `PUT/DELETE /api/budgets/{yearMonth}/{categoryId}` em backend/src/main/java/com/gastos/budget/BudgetController.java
 - [ ] T074 [P] [US4] Criar os hooks de orçamento em frontend/src/api/budgets.ts
 - [ ] T075 [US4] Implementar a página de orçamento (limite editável em BRL, barra de progresso que passa de 100%, rótulo "arquivada", adicionar categoria sem limite) em frontend/src/pages/BudgetPage.tsx
 
 **Checkpoint**: US4 independente sobre US1 (realizado vem dos lançamentos)
+
+> **▶ Ponto de frontend F3**: com T071–T073 prontos, faça T074–T075.
 
 ---
 
@@ -232,6 +240,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 **Checkpoint**: Parcelamento funciona; edição por alcance vem na US7
 
+> **▶ Ponto de frontend F4**: com T079–T083 prontos, faça T084.
+
 ---
 
 ## Phase 9: User Story 6 - Lançamentos recorrentes (Priority: P3)
@@ -256,6 +266,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T093 [US6] Implementar a página de recorrências (lista com status, criar com diálogo "Serão gerados N lançamentos (de dd/mm/aaaa a dd/mm/aaaa). Confirmar?", encerrar) em frontend/src/pages/RecurrencesPage.tsx
 
 **Checkpoint**: Recorrências independentes de US7; a edição em massa vem a seguir
+
+> **▶ Ponto de frontend F4**: com T087–T091 prontos, faça T092–T093.
 
 ---
 
@@ -282,6 +294,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 **Checkpoint**: Séries completas (US5 + US6 + US7)
 
+> **▶ Ponto de frontend F4**: com T097–T100 prontos, faça T101–T102 (e o teste T096).
+
 ---
 
 ## Phase 11: User Story 8 - Orçado x realizado (Priority: P3)
@@ -300,6 +314,8 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 - [ ] T105 [US8] Implementar a tabela de orçado x realizado e incluí-la no dashboard em frontend/src/components/BudgetVsActualTable.tsx e frontend/src/pages/DashboardPage.tsx
 
 **Checkpoint**: Todas as histórias funcionam de forma independente
+
+> **▶ Ponto de frontend F5**: com T104 pronto, faça T105.
 
 ---
 
@@ -399,6 +415,35 @@ O rascunho entrega em três fases. Para seguir essa ordem sem perder a organiza�
 1. **Backend**: tarefas de backend das Fases 2–11 (T008–T026 e as tarefas `backend/` de cada história), em ordem de prioridade
 2. **Frontend**: T027–T030 e as tarefas `frontend/` de cada história
 3. **Electron**: Fase 5 (US9, parte `electron/`) e T107–T109
+
+### Pontos de entrada do frontend (para quem faz o backend primeiro)
+
+Seguindo a ordem backend → frontend, não espere o backend inteiro para começar o front. A partir dos marcos abaixo já vale implementar a tela correspondente, para ver o que está sendo construído e não trabalhar só pela API. Cada marco tem um aviso **▶ Ponto de frontend** no checkpoint da fase.
+
+| Marco | Backend pronto | Frontend a fazer | O que dá para ver |
+|-------|----------------|------------------|-------------------|
+| **F1** (o mais importante) | Fundação (T008–T026) + US1 backend (T036–T042) | T027–T030 (cliente, money, datas, tokens, layout) + T043–T046 (form e lista) | O app abre com a barra lateral, lança, edita, filtra e exclui lançamentos reais |
+| **F2** | US2 backend (T049–T051) | T052–T054 | Resumo do mês com números e barras |
+| **F3** | US3 (T067–T068) e US4 (T071–T073) backend | T069, T074–T075 | Categorias e orçamento com barras de progresso |
+| **F4** | US5, US6, US7 backend | T084, T092–T093, T101–T102 | Parcelado, recorrências e diálogo de alcance |
+| **F5** | US8 backend (T104) | T105 | Orçado x realizado no Resumo |
+| **F6** | — | US9 (T057–T064) | O app rodando dentro do Electron, com primeiro uso e tela de erro |
+
+**Como rodar sem o Electron** (do F1 ao F5):
+
+```bash
+# Terminal 1: backend no perfil dev (CORS libera o Vite)
+cd backend
+GASTOS_SESSION_TOKEN=dev ./mvnw spring-boot:run \
+  -Dspring-boot.run.profiles=dev \
+  -Dspring-boot.run.arguments="--app.data-dir=/tmp/gastos-dev --server.port=8080"
+
+# Terminal 2: frontend (lê VITE_API_URL e VITE_API_TOKEN de frontend/.env.development)
+cd frontend
+npm run dev    # http://127.0.0.1:5173
+```
+
+O visual de todas as telas segue [frontend-design.md](./frontend-design.md).
 
 ### Notas
 

@@ -237,7 +237,7 @@ Na primeira execução, o usuário escolhe a pasta onde seus dados ficarão. Ant
 **Relatórios e telas**
 
 - **FR-026**: O sistema MUST oferecer, por mês: resumo (receitas, despesas, saldo), gastos por categoria e orçado x realizado.
-- **FR-027**: O sistema MUST ter as telas: dashboard do mês, lista de lançamentos, orçamento do mês, e gestão de categorias e recorrências.
+- **FR-027**: O sistema MUST ter as telas: dashboard do mês, lista de lançamentos, orçamento do mês, gestão de categorias e gestão de recorrências (as duas últimas em telas separadas; ver frontend-design.md D25).
 - **FR-028**: Toda a interface MUST estar em português do Brasil e os valores em reais (R$), no formato brasileiro (ex.: R$ 1.234,56).
 
 **Anexos**
