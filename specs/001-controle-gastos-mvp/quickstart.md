@@ -21,6 +21,7 @@ cd backend
 
 ```bash
 cd backend
+mkdir -p /tmp/gastos-dev    # o app não cria a pasta de dados
 GASTOS_SESSION_TOKEN=dev ./mvnw spring-boot:run \
   -Dspring-boot.run.profiles=dev \
   -Dspring-boot.run.arguments="--app.data-dir=/tmp/gastos-dev --server.port=8080"
@@ -68,6 +69,11 @@ Use uma pasta de dados nova a cada rodada.
 | 12 | Anexar PNG de 2 MB, depois PDF de 12 MB e um .exe renomeado para .pdf | 1º aceito; 2º e 3º recusados com motivo | FR-030 |
 | 13 | Excluir lançamento com anexo | Arquivo some de `attachments/` | FR-031 |
 | 14 | Desconectar a internet e repetir 2–4 | Tudo funciona | SC-007 |
+| 15 | Definir limites, pular um mês e abrir o seguinte | Limites copiados do último mês com limites | FR-015 |
+| 16 | Excluir uma categoria com recorrência ativa | Bloqueado, com o motivo | FR-011 |
+| 17 | Lançar R$ 10.000.000,00 | Recusado, com o valor máximo | FR-002 |
+| 18 | Escolher receita no formulário | O modo "Parcelado" não aparece | FR-018 |
+| 19 | Windows: desinstalar e responder "Não"; reinstalar, desinstalar e responder "Sim" | "Não" mantém tudo; "Sim" apaga só os arquivos do app | FR-042 |
 
 ## 6. Cenários de falha
 
@@ -75,10 +81,15 @@ Use uma pasta de dados nova a cada rodada.
 |-----------|------|----------|
 | Pasta sem permissão | `chmod 000 <dataDir>` | Tela "Sem permissão…"; nada criado |
 | Banco corrompido | sobrescrever os primeiros bytes de `gastos.db` | Tela "arquivo danificado"; arquivo inalterado (comparar hash antes/depois) |
+| Backend cai em uso | encerrar o processo Java com o app aberto | Tela "O app parou de responder"; "Tentar novamente" volta ao normal |
+| Banco mais novo | inserir em `flyway_schema_history` uma versão que o app não conhece | Tela "versão mais nova do app"; arquivo inalterado |
+| Segunda janela | abrir o app de novo com ele aberto | A janela existente vem para a frente; um só processo Java |
 | Migração com falha | build de teste com `V99__broken.sql` | Backup criado em `backups/`; tela de erro; `gastos.db` igual ao backup |
 | Acesso externo | `curl http://<ip-da-máquina>:<porta>/api/health` de outra máquina | Conexão recusada |
 | Acesso local sem token | `curl http://127.0.0.1:<porta>/api/categories` | `401` |
 
 ## 7. Desempenho
 
-O teste de integração `ReportPerformanceIT` popula 20.000 lançamentos (5 anos) e mede o resumo, a lista por categoria e o orçado x realizado de um mês. **Esperado**: cada um em menos de 500 ms no backend, o que dá folga para os 2 s do SC-005 no dashboard.
+O teste de integração `ReportPerformanceIT` popula 20.000 lançamentos (5 anos) e mede o resumo, a lista por categoria e o orçado x realizado de um mês. **Esperado**: cada um em menos de 500 ms no backend, o que dá folga para os 2 s do SC-005 nas telas.
+
+No app empacotado, medir também a abertura (< 10 s, SC-009) e a geração de 240 lançamentos recorrentes (< 2 s, SC-010). Anotar processador, memória e tipo de disco junto do resultado.

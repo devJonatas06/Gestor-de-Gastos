@@ -74,7 +74,7 @@ Definidos uma vez em `frontend/src/styles/tokens.css`. Nenhum componente usa cor
 | `--border-strong` | `#CFCFCA` | `#3D4245` | Cabeçalho de tabela, campos, bordas de painel |
 | `--text` | `#1C1E1F` | `#E6E8E8` | Texto principal |
 | `--text-secondary` | `#55595C` | `#A6ACAE` | Rótulos, navegação inativa |
-| `--text-muted` | `#6B7073` | `#8A9194` | Metadados (`2/3`, "arquivada", contagens) |
+| `--text-muted` | `#676C6F` | `#8A9194` | Metadados (`2/3`, "arquivada", contagens) |
 | `--accent` | `#1F5F6B` | `#5FA3AF` | Botão principal, item ativo, anel de foco |
 | `--accent-soft` | `rgba(31,95,107,.10)` | `rgba(95,163,175,.14)` | Fundo do item ativo, segmento selecionado |
 | `--on-accent` | `#FFFFFF` | `#0E1A1C` | Texto sobre `--accent` |
@@ -164,6 +164,8 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 - Os números usam `--fs-lg`, peso 500. O saldo fica em `--text`, sem cor (positivo ou negativo).
 - As barras ficam ordenadas do maior para o menor, com largura proporcional ao maior valor e cor `--bar`, de 10px de altura.
 - Estado vazio: "Nenhum lançamento em dezembro." no lugar das três seções.
+- Mês só com receitas: despesas `0,00` e "Nenhuma despesa em dezembro." no lugar das barras.
+- Percentual: inteiro, arredondado para baixo (99,875% vira `99%`). A cor segue o valor em centavos, não o percentual exibido.
 
 ### 5.2 Lançamentos (US1, US5, US7)
 
@@ -208,8 +210,8 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 ```
 
 - Ordem de foco ao abrir: Valor, depois Descrição, Categoria, Pagamento, Data, Observação, Salvar. Valor vem primeiro porque é o que muda sempre.
-- Tipo e modo são controles segmentados. O modo "Parcelado" troca Valor por **Valor total** + **Parcelas** e mostra a prévia: `3 × 33,33 + 33,34 (última)`.
-- A categoria lista só as ativas do tipo escolhido. Trocar o tipo limpa a categoria.
+- Tipo e modo são controles segmentados. O modo só aparece para Despesa. O modo "Parcelado" troca Valor por **Valor total** + **Parcelas** e mostra a prévia: `3 × 33,33 + 33,34 (última)`.
+- A categoria lista só as ativas do tipo escolhido. Trocar o tipo limpa a categoria. Em lançamento de série, o tipo fica desabilitado.
 - Erros aparecem abaixo dos campos, em `--expense`, `--fs-xs`, um por vez e no tom neutro (§8).
 - Em edição de parcela com alcance diferente de "Só este", o Valor fica desabilitado, com a dica: "Para mudar o valor de todas as parcelas, edite o total da compra." Há também a ação "Editar total da compra".
 - Em anexo ausente da pasta: "Arquivo não encontrado na pasta de dados."
@@ -232,7 +234,7 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 
 - A barra tem 4px; preenchimento `--accent` até 100% e `--expense` acima disso (a barra cheia e o % em vermelho).
 - Clicar no limite o transforma em campo de edição inline (Enter salva, Esc cancela). Limite vazio remove o limite.
-- "Limites copiados de novembro." aparece só no primeiro acesso do mês em que a cópia ocorreu.
+- "Limites copiados de novembro." aparece só no primeiro acesso do mês em que a cópia ocorreu. O mês citado é o de origem, que pode não ser o anterior.
 - Sem alerta, notificação ou modal ao estourar (RN-11).
 - Estado vazio: "Nenhum limite definido para dezembro." + "Definir limite".
 
@@ -249,6 +251,7 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 
 - Duas colunas (uma em largura menor). As ações são links de texto, sem ícones.
 - Ao excluir uma categoria com lançamentos, o diálogo avisa: "Academia tem lançamentos e será arquivada. Ela some dos novos lançamentos, mas continua no histórico." Botões: [Arquivar] Cancelar.
+- Com recorrência ativa, a categoria não é excluída nem arquivada: "Academia tem uma recorrência ativa. Encerre a recorrência ou troque a categoria dela." Botão: [Fechar].
 - Ao renomear, o nome vira campo inline. Nome duplicado: "Já existe uma categoria de despesa com esse nome."
 
 ### 5.6 Recorrências (US6)
@@ -272,7 +275,8 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 
   Escolha a pasta onde seus dados vão ficar.
   O app guarda nela o arquivo de dados, os anexos e as cópias de segurança.
-  Você pode usar uma pasta sincronizada ou de backup.
+  Use uma pasta deste computador. Sincronizar com a nuvem
+  enquanto o app está aberto pode danificar os dados.
 
   [Escolher pasta]
 ```
@@ -294,6 +298,7 @@ Sombras: nenhuma, exceto um `0 8px 24px rgba(0,0,0,.12)` opcional nos diálogos.
 - A mensagem vem do mapa de códigos de [contracts/desktop-runtime.md](./contracts/desktop-runtime.md) §3.
 - O botão principal é "Tentar novamente"; as outras ações são links e só aparecem quando fazem sentido para o código.
 - "Detalhes técnicos" fica recolhido (para `UNKNOWN`).
+- Se o app parar durante o uso (`BACKEND_STOPPED`), o título é "O app parou de responder". O que estava digitado no formulário se perde.
 
 ---
 
@@ -351,14 +356,18 @@ Regras: frases curtas, voz ativa, sem exclamação, sem emoji, sem "Ops", sem "P
 | Situação | Texto |
 |----------|-------|
 | Valor inválido | Valor deve ser maior que zero. |
+| Valor acima do teto | Valor máximo: 9.999.999,99. |
 | Descrição vazia | Descrição obrigatória. |
 | Sem categoria | Escolha uma categoria. |
 | Categoria de outro tipo (API) | A categoria não corresponde ao tipo do lançamento. |
 | Anexo de tipo errado | Use um arquivo PDF, JPG ou PNG. |
 | Anexo grande | O arquivo passa de 10 MB. |
 | Parcelas inválidas | O valor total é menor que o número de parcelas. |
+| Categoria com recorrência ativa | Encerre a recorrência ou troque a categoria dela. |
+| Falha de gravação | Não foi possível gravar. Verifique o espaço em disco. |
 | Salvo | (sem mensagem: o item aparece na lista) |
 | Lista vazia | Nenhum lançamento em dezembro. |
+| Mês sem despesas | Nenhuma despesa em dezembro. |
 | Orçamento vazio | Nenhum limite definido para dezembro. |
 | Carregando (> 300 ms) | Carregando… |
 | Erro de rede local | Não foi possível falar com o app. Tente novamente. |

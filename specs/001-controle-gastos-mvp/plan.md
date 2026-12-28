@@ -38,9 +38,9 @@ A entrega segue as fases do rascunho: backend completo e testado, depois o front
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-`.specify/memory/constitution.md` ainda é o modelo vazio (não ratificado). Na falta dela, os gates abaixo vêm das regras de trabalho do rascunho (`Spec Controle de Gastos.md`, seção 6 e anexo do CLAUDE.md) e devem ser formalizados com `/speckit-constitution`.
+Constituição 1.0.0 ratificada em 2026-12-28 (`.specify/memory/constitution.md`). Os gates abaixo nasceram do rascunho e agora fazem parte dela.
 
-| Gate (provisório) | Pré-design | Pós-design |
+| Gate | Pré-design | Pós-design |
 |-------------------|------------|------------|
 | Dinheiro sempre em centavos inteiros | ✅ | ✅ R-03, data-model (`INTEGER`/`long`, `CHECK > 0`) |
 | Backend em camadas controller / service / repository | ✅ | ✅ estrutura abaixo |
