@@ -1,0 +1,37 @@
+.dialog {
+  width: var(--dialog-w);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-dialog);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: var(--veil);
+}
+
+.table {
+  width: 100%;
+  margin: var(--sp-3) 0 var(--sp-4);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th {
+  border-bottom-color: var(--border-strong);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.table kbd {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
