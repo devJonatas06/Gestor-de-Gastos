@@ -90,7 +90,7 @@ async function toError(response: Response): Promise<ApiError> {
   );
 }
 
-export async function api<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+async function request(path: string, options: RequestOptions): Promise<Response> {
   let response: Response;
   try {
     response = await send(path, options);
@@ -104,5 +104,15 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
   if (!response.ok) {
     throw await toError(response);
   }
+  return response;
+}
+
+export async function api<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await request(path, options);
   return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** Para downloads: o arquivo vem como Blob, com o mesmo tratamento de erro. */
+export async function apiBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  return (await request(path, options)).blob();
 }

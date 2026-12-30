@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
@@ -9,8 +10,18 @@ beforeEach(() => {
   window.location.hash = '#/';
 });
 
+/** A tela de lançamentos usa TanStack Query; sem API configurada, ela só mostra o erro. */
+function renderApp() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>,
+  );
+}
+
 it('mostra a navegação e marca a tela ativa', async () => {
-  render(<App />);
+  renderApp();
   const nav = screen.getByRole('navigation', { name: 'Telas' });
 
   expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([
@@ -25,7 +36,7 @@ it('mostra a navegação e marca a tela ativa', async () => {
 });
 
 it('mantém o mês escolhido ao trocar de tela', async () => {
-  render(<App />);
+  renderApp();
   expect(screen.getByText(month(0))).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
@@ -35,7 +46,7 @@ it('mantém o mês escolhido ao trocar de tela', async () => {
 });
 
 it('troca o mês com Alt e setas', async () => {
-  render(<App />);
+  renderApp();
 
   await userEvent.keyboard('{Alt>}{ArrowRight}{ArrowRight}{/Alt}');
   expect(screen.getByText(month(2))).toBeInTheDocument();
@@ -45,9 +56,12 @@ it('troca o mês com Alt e setas', async () => {
 });
 
 it('N leva para lançamentos', async () => {
-  render(<App />);
+  renderApp();
   await userEvent.keyboard('n');
-  expect(screen.getByRole('heading', { name: 'Lançamentos' })).toBeInTheDocument();
+  // Na US1, N abre a tela de lançamentos já com o painel de novo lançamento.
+  expect(await screen.findByRole('heading', { name: 'Novo lançamento' })).toBeInTheDocument();
+  expect(within(screen.getByRole('navigation', { name: 'Telas' })).getByRole('link', { name: 'Lançamentos' }))
+    .toHaveAttribute('aria-current', 'page');
 });
 
 it('atalhos de uma letra não disparam em campos nem com modificador', async () => {
@@ -63,7 +77,7 @@ it('atalhos de uma letra não disparam em campos nem com modificador', async () 
 });
 
 it('? abre a ajuda, que bloqueia os outros atalhos até fechar', async () => {
-  render(<App />);
+  renderApp();
   await userEvent.keyboard('?');
   const help = screen.getByRole('dialog', { name: 'Atalhos' });
   expect(within(help).getByText('Novo lançamento')).toBeInTheDocument();
@@ -80,7 +94,7 @@ it.each([
   ['#/erro?code=DATABASE_CORRUPTED', 'Não foi possível abrir seus dados'],
 ])('%s não mostra barra lateral nem responde a atalhos', async (hash, title) => {
   window.location.hash = hash;
-  render(<App />);
+  renderApp();
 
   await userEvent.keyboard('n?');
 
@@ -91,6 +105,6 @@ it.each([
 
 it('rota desconhecida volta ao resumo', () => {
   window.location.hash = '#/nao-existe';
-  render(<App />);
+  renderApp();
   expect(screen.getByRole('heading', { name: 'Resumo' })).toBeInTheDocument();
 });

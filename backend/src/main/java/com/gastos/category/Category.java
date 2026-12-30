@@ -9,7 +9,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Data;
 
+@Data
 @Entity
 @Table(name = "category")
 public class Category {
@@ -29,22 +31,5 @@ public class Category {
     private boolean archived;
 
     protected Category() {
-        // exigido pelo JPA
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public EntryType getType() {
-        return type;
-    }
-
-    public boolean isArchived() {
-        return archived;
     }
 }

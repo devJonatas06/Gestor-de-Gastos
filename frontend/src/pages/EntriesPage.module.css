@@ -1,0 +1,117 @@
+/* A lista e o painel dividem a tela; abaixo de 1200px o painel cobre a lista (frontend-design.md D10). */
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-4);
+  min-height: 100%;
+}
+
+.list {
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  color: var(--text-secondary);
+}
+
+.toolbar select {
+  min-width: 12em;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.count {
+  margin-left: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.status {
+  color: var(--text-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: var(--row-h);
+  padding: 0 var(--sp-3) 0 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td:nth-child(2) {
+  width: 100%;
+  white-space: normal;
+}
+
+.table th {
+  border-bottom-color: var(--border-strong);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.table .number {
+  padding-right: 0;
+  text-align: right;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover,
+.row[aria-selected='true'] {
+  background: var(--surface-hover);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.marker {
+  margin-left: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.income {
+  color: var(--income);
+}
+
+.expense {
+  color: var(--expense);
+}
+
+.panel {
+  width: var(--panel-w);
+  padding: var(--sp-4);
+  border-left: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+@media (max-width: 1199px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: absolute;
+    inset: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) auto auto;
+    min-height: calc(100% + 2 * var(--sp-4));
+  }
+}
