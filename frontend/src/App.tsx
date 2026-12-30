@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { MonthProvider } from './components/MonthContext';
+import { EntriesPage } from './pages/EntriesPage';
 
 /** Título provisório; cada história troca o seu pela página de src/pages/. */
 function Blank({ title }: { title: string }) {
@@ -14,7 +15,7 @@ export function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Blank title="Resumo" />} />
-            <Route path="/lancamentos" element={<Blank title="Lançamentos" />} />
+            <Route path="/lancamentos" element={<EntriesPage />} />
             <Route path="/orcamento" element={<Blank title="Orçamento" />} />
             <Route path="/categorias" element={<Blank title="Categorias" />} />
             <Route path="/recorrencias" element={<Blank title="Recorrências" />} />

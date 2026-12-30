@@ -1,0 +1,44 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.current {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+.link:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.error {
+  color: var(--expense);
+  font-size: var(--fs-xs);
+}
+
+.input {
+  display: none;
+}

@@ -1,0 +1,37 @@
+.dialog {
+  width: var(--dialog-w);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-dialog);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: var(--veil);
+}
+
+.message {
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+
+.error {
+  margin-bottom: var(--sp-3);
+  color: var(--expense);
+  font-size: var(--fs-xs);
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.danger {
+  border-color: var(--expense);
+  background: var(--expense);
+  color: var(--on-accent);
+}
+
+.danger:hover {
+  background: var(--expense);
+}
