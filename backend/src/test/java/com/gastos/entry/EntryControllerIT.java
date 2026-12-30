@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gastos.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,12 @@ class EntryControllerIT extends IntegrationTest {
     long food;
     long health;
     long salary;
+
+    /** O banco é compartilhado entre os ITs: sem isso, outros testes veriam categorias em uso. */
+    @AfterEach
+    void deleteEntries() {
+        jdbc.update("DELETE FROM entry");
+    }
 
     @BeforeEach
     void categories() {
