@@ -92,25 +92,25 @@ description: "Lista de tarefas da feature 001-controle-gastos-mvp"
 
 ### Tests for User Story 1
 
-- [ ] T031 [P] [US1] Teste unitário de `EntryService`: valor ≤ 0 ou acima de 999999999, troca de tipo exige nova categoria, descrição em branco, categoria de outro tipo, categoria arquivada e data futura aceita, em backend/src/test/java/com/gastos/entry/EntryServiceTest.java
-- [ ] T032 [P] [US1] Teste de integração dos endpoints `/api/entries` (CRUD, filtro `month` + `categoryId`, ordenação, exclusão definitiva, 422 com `errors[]`) em backend/src/test/java/com/gastos/entry/EntryControllerIT.java
-- [ ] T033 [P] [US1] Teste unitário de `AttachmentStorage` (assinatura PDF/JPG/PNG, recusa de `.exe` renomeado, > 10 MB, caminho relativo) em backend/src/test/java/com/gastos/entry/AttachmentStorageTest.java
-- [ ] T034 [P] [US1] Teste de integração de anexos (upload, download, substituição, remoção do arquivo após excluir o lançamento, `missing=true` quando o arquivo sumiu) em backend/src/test/java/com/gastos/entry/AttachmentIT.java
-- [ ] T035 [P] [US1] Teste de componente do formulário (campos obrigatórios, só categorias ativas do tipo escolhido, valor em BRL) em frontend/src/components/EntryForm.test.tsx
+- [X] T031 [P] [US1] Teste unitário de `EntryService`: valor ≤ 0 ou acima de 999999999, troca de tipo exige nova categoria, descrição em branco, categoria de outro tipo, categoria arquivada e data futura aceita, em backend/src/test/java/com/gastos/entry/EntryServiceTest.java
+- [X] T032 [P] [US1] Teste de integração dos endpoints `/api/entries` (CRUD, filtro `month` + `categoryId`, ordenação, exclusão definitiva, 422 com `errors[]`) em backend/src/test/java/com/gastos/entry/EntryControllerIT.java
+- [X] T033 [P] [US1] Teste unitário de `AttachmentStorage` (assinatura PDF/JPG/PNG, recusa de `.exe` renomeado, > 10 MB, caminho relativo) em backend/src/test/java/com/gastos/entry/AttachmentStorageTest.java
+- [X] T034 [P] [US1] Teste de integração de anexos (upload, download, substituição, remoção do arquivo após excluir o lançamento, `missing=true` quando o arquivo sumiu) em backend/src/test/java/com/gastos/entry/AttachmentIT.java
+- [X] T035 [P] [US1] Teste de componente do formulário (campos obrigatórios, só categorias ativas do tipo escolhido, valor em BRL) em frontend/src/components/EntryForm.test.tsx
 
 ### Implementation for User Story 1
 
-- [ ] T036 [US1] Criar a entidade `Entry` (data-model.md `entry.id`, `entry.date`, `entry.amount_cents`, `entry.type`, `entry.description`, `entry.category_id`, `entry.payment_method`, `entry.note`, `entry.attachment_path`, `entry.attachment_name`, `entry.series_id`, `entry.installment_number`, `entry.series_period`) em backend/src/main/java/com/gastos/entry/Entry.java
-- [ ] T037 [US1] Criar `EntryRepository` com consulta por faixa de datas do mês e categoria opcional, ordenada por data desc e id desc, em backend/src/main/java/com/gastos/entry/EntryRepository.java
-- [ ] T038 [P] [US1] Criar os DTOs `EntryInput`/`EntryResponse` com Bean Validation conforme contracts/openapi.yaml `EntryInput`/`Entry`, incluindo `series.totalCents` em parcelados (limites de data-model.md `entry.description`, `entry.note`, `entry.amount_cents`) em backend/src/main/java/com/gastos/entry/EntryDtos.java
-- [ ] T039 [US1] Implementar `EntryService` (criar, listar, detalhar, editar e excluir avulsos; regra de tipo igual ao da categoria, com códigos `CATEGORY_TYPE_MISMATCH`/`ARCHIVED_CATEGORY`) em backend/src/main/java/com/gastos/entry/EntryService.java
-- [ ] T040 [US1] Implementar `EntryController` (`GET/POST /api/entries`, `GET/PUT/DELETE /api/entries/{id}`) em backend/src/main/java/com/gastos/entry/EntryController.java
-- [ ] T041 [US1] Implementar `AttachmentStorage` (validação por assinatura, `<dataDir>/attachments/<uuid>.<ext>`, remoção em `afterCommit`; research.md R-10) em backend/src/main/java/com/gastos/entry/AttachmentStorage.java
-- [ ] T042 [US1] Implementar `PUT/GET/DELETE /api/entries/{id}/attachment` (413/415 com mensagem em pt-BR) em backend/src/main/java/com/gastos/entry/AttachmentController.java
-- [ ] T043 [P] [US1] Criar os hooks TanStack Query de lançamentos e categorias (listar, criar, editar, excluir, anexar) em frontend/src/api/entries.ts e frontend/src/api/categories.ts
-- [ ] T044 [US1] Implementar `EntryForm` (data, valor BRL, tipo, descrição, categoria filtrada por tipo e ativa, forma de pagamento, observação) em frontend/src/components/EntryForm.tsx
-- [ ] T045 [P] [US1] Implementar `AttachmentField` (aceita .pdf/.jpg/.png, mostra o erro do backend, indica arquivo ausente) em frontend/src/components/AttachmentField.tsx
-- [ ] T046 [US1] Implementar a página de lançamentos (lista do mês, filtro de categoria, novo/editar em diálogo, exclusão com confirmação, estado vazio) em frontend/src/pages/EntriesPage.tsx
+- [X] T036 [US1] Criar a entidade `Entry` (data-model.md `entry.id`, `entry.date`, `entry.amount_cents`, `entry.type`, `entry.description`, `entry.category_id`, `entry.payment_method`, `entry.note`, `entry.attachment_path`, `entry.attachment_name`, `entry.series_id`, `entry.installment_number`, `entry.series_period`) em backend/src/main/java/com/gastos/entry/Entry.java
+- [X] T037 [US1] Criar `EntryRepository` com consulta por faixa de datas do mês e categoria opcional, ordenada por data desc e id desc, em backend/src/main/java/com/gastos/entry/EntryRepository.java
+- [X] T038 [P] [US1] Criar os DTOs `EntryInput`/`EntryResponse` com Bean Validation conforme contracts/openapi.yaml `EntryInput`/`Entry`, incluindo `series.totalCents` em parcelados (limites de data-model.md `entry.description`, `entry.note`, `entry.amount_cents`) em backend/src/main/java/com/gastos/entry/EntryDtos.java
+- [X] T039 [US1] Implementar `EntryService` (criar, listar, detalhar, editar e excluir avulsos; regra de tipo igual ao da categoria, com códigos `CATEGORY_TYPE_MISMATCH`/`ARCHIVED_CATEGORY`) em backend/src/main/java/com/gastos/entry/EntryService.java
+- [X] T040 [US1] Implementar `EntryController` (`GET/POST /api/entries`, `GET/PUT/DELETE /api/entries/{id}`) em backend/src/main/java/com/gastos/entry/EntryController.java
+- [X] T041 [US1] Implementar `AttachmentStorage` (validação por assinatura, `<dataDir>/attachments/<uuid>.<ext>`, remoção em `afterCommit`; research.md R-10) em backend/src/main/java/com/gastos/entry/AttachmentStorage.java
+- [X] T042 [US1] Implementar `PUT/GET/DELETE /api/entries/{id}/attachment` (413/415 com mensagem em pt-BR) em backend/src/main/java/com/gastos/entry/AttachmentController.java
+- [X] T043 [P] [US1] Criar os hooks TanStack Query de lançamentos e categorias (listar, criar, editar, excluir, anexar) em frontend/src/api/entries.ts e frontend/src/api/categories.ts
+- [X] T044 [US1] Implementar `EntryForm` (data, valor BRL, tipo, descrição, categoria filtrada por tipo e ativa, forma de pagamento, observação) em frontend/src/components/EntryForm.tsx
+- [X] T045 [P] [US1] Implementar `AttachmentField` (aceita .pdf/.jpg/.png, mostra o erro do backend, indica arquivo ausente) em frontend/src/components/AttachmentField.tsx
+- [X] T046 [US1] Implementar a página de lançamentos (lista do mês, filtro de categoria, novo/editar em diálogo, exclusão com confirmação, estado vazio) em frontend/src/pages/EntriesPage.tsx
 
 **Checkpoint**: US1 funciona sozinha: lançamentos avulsos completos pela API e pela interface
 
